@@ -622,10 +622,38 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: HOW DO LLMS WORK? (y = wx + b INTERACTIVE + NEURONS) -->
-    <section class="slide" data-notes="Define a Neuron clearly: one tiny math unit running y = wx + b + a squiggle (ReLU). Point out how signals flow through layers of neurons, and watch the x = 1, 3, 10 example auto-cycle!">
-      <span class="tag">3. How Do LLMs Work? • Math</span>
-      <h2>What Is a Neuron? <code>y = wx + b</code> + Layers 🧠📈</h2>
+    <!-- SLIDE 5: STEP 1 - TOKENIZATION (WORDS & IMAGES TO NUMBERS) -->
+    <section class="slide" data-notes="Before y = wx + b can run, words and images must become numbers. Let kids shout out a phrase for the live Tokenizer, and click squares on the 4x4 pixel grid!">
+      <span class="tag">3. How Do LLMs Work? • Step 1: Numbers</span>
+      <h2>Step 1: Words &amp; Images → Numbers (Tokens) 🔢</h2>
+      <p class="subtitle">Math functions can't multiply words or photos—everything becomes <strong>numbers</strong> first.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>📝 Words → Tokens → Numbers</h3>
+          <p>LLMs chop text into chunks called <strong>tokens</strong> and give each chunk an ID number:</p>
+          <input class="text-input" id="tokenInput" type="text" value="Middle schoolers love unbelievable pizza!" oninput="renderTokens()" />
+          <div class="token-wrap" id="tokenOutput"></div>
+        </div>
+
+        <div class="card">
+          <h3>🖼️ Images → Pixels → Numbers</h3>
+          <p>Photos become grids of brightness numbers (<code>0</code> = dark, <code>255</code> = bright). Click any square!</p>
+          <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:6px;">
+            <div class="pixel-grid" id="pixelGrid"></div>
+            <div>
+              <button onclick="setPixelPreset('smiley')" style="display:block; width:100%; margin-bottom:8px;">😊 Smiley</button>
+              <button onclick="setPixelPreset('heart')" style="display:block; width:100%;">❤️ Heart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: STEP 2 - NEURONS & LAYERS (y = wx + b) -->
+    <section class="slide" data-notes="Now that everything is numbers, feed them into neurons! Define a Neuron clearly: one tiny math unit running y = wx + b + a squiggle (ReLU). Watch signals flow through layers of neurons.">
+      <span class="tag">3. How Do LLMs Work? • Step 2: Math Engine</span>
+      <h2>Step 2: Neurons &amp; Layers (<code>y = wx + b</code>) 🧠📈</h2>
       <p class="subtitle"><strong>Definition:</strong> A <strong>neuron</strong> is one tiny math unit (<code>y = wx + b</code> + a squiggle) that takes numbers in and passes a number forward.</p>
 
       <div class="grid-2">
@@ -699,38 +727,10 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: STEP 1 - TOKENIZATION (WORDS & IMAGES TO NUMBERS) -->
-    <section class="slide" data-notes="Before y = wx + b can run, words and images must become numbers. Let kids shout out a phrase for the live Tokenizer, and click squares on the 4x4 pixel grid!">
-      <span class="tag">3. How Do LLMs Work? • Step 1: Numbers</span>
-      <h2>Step 1: Words &amp; Images → Numbers (Tokens) 🔢</h2>
-      <p class="subtitle">Math functions can't multiply words or photos—everything becomes <strong>numbers</strong> first.</p>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>📝 Words → Tokens → Numbers</h3>
-          <p>LLMs chop text into chunks called <strong>tokens</strong> and give each chunk an ID number:</p>
-          <input class="text-input" id="tokenInput" type="text" value="Middle schoolers love unbelievable pizza!" oninput="renderTokens()" />
-          <div class="token-wrap" id="tokenOutput"></div>
-        </div>
-
-        <div class="card">
-          <h3>🖼️ Images → Pixels → Numbers</h3>
-          <p>Photos become grids of brightness numbers (<code>0</code> = dark, <code>255</code> = bright). Click any square!</p>
-          <div style="display:flex; gap:18px; align-items:center; flex-wrap:wrap; margin-top:6px;">
-            <div class="pixel-grid" id="pixelGrid"></div>
-            <div>
-              <button onclick="setPixelPreset('smiley')" style="display:block; width:100%; margin-bottom:8px;">😊 Smiley</button>
-              <button onclick="setPixelPreset('heart')" style="display:block; width:100%;">❤️ Heart</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 6: STEP 2 - SEMANTICS & ATTENTION -->
+    <!-- SLIDE 7: STEP 3 - SEMANTICS & ATTENTION -->
     <section class="slide" data-notes="Explain Semantics: AI puts words on a giant 3D 'meaning map' so similar ideas live near each other. Then toggle Attention to show how context shifts what 'it' refers to.">
-      <span class="tag">3. How Do LLMs Work? • Step 2: Meaning</span>
-      <h2>Step 2: Semantics (Meaning) &amp; Attention 🗺️🔦</h2>
+      <span class="tag">3. How Do LLMs Work? • Step 3: Meaning</span>
+      <h2>Step 3: Semantics (Meaning) &amp; Attention 🗺️🔦</h2>
       <p class="subtitle">How does AI know what words <em>mean</em>—and which words belong together?</p>
 
       <div class="grid-2">
@@ -762,10 +762,10 @@
       </div>
     </section>
 
-    <!-- SLIDE 7: STEP 3 - NEXT WORD PREDICTION & RL COACHING -->
+    <!-- SLIDE 8: STEP 4 - NEXT WORD PREDICTION & RL COACHING -->
     <section class="slide" data-notes="First play Human Autocomplete to show how all that math outputs probabilities (%) for the next word. Then explain RL Training: coaching the AI with thumbs-up/thumbs-down feedback so it's actually helpful.">
-      <span class="tag">3. How Do LLMs Work? • Step 3: Prediction &amp; RL</span>
-      <h2>Step 3: Next-Word Probabilities &amp; RL Coaching 🎯🏆</h2>
+      <span class="tag">3. How Do LLMs Work? • Step 4: Prediction &amp; RL</span>
+      <h2>Step 4: Next-Word Probabilities &amp; RL Coaching 🎯🏆</h2>
       <p class="subtitle">First, the model predicts the next word (<code>%</code>). Then <strong>Reinforcement Learning (RL)</strong> coaches it to be helpful!</p>
 
       <div class="grid-2">
@@ -899,39 +899,7 @@
       </div>
     </section>
 
-    <!-- SLIDE 11: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
-    <section class="slide" data-notes="Compare traditional deterministic programming (same input = same output, like a vending machine) with generative AI (non-deterministic, creative, needs testing). Try the two snack buttons!">
-      <span class="tag">3c. Programming Shift</span>
-      <h2>Deterministic vs. Generative Programming 🥤🎨</h2>
-      <p class="subtitle">Traditional code follows exact rules. Generative AI predicts possibilities—so we use each one for different jobs.</p>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>🥤 Deterministic (Traditional Code)</h3>
-          <p><strong>Rule:</strong> Same input → <strong>exact same output</strong>, every single time.</p>
-          <p style="margin-top:8px;"><strong>Best for:</strong> Calculators, bank balances, game physics, passwords—places where "creative" = broken!</p>
-        </div>
-
-        <div class="card">
-          <h3>🎨 Generative (LLMs)</h3>
-          <p><strong>Rule:</strong> Same input → <strong>different outputs</strong> (non-deterministic).</p>
-          <p style="margin-top:8px;"><strong>Best for:</strong> Brainstorming, summarizing, translating, messy human language—places where there isn't just one right answer.</p>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
-        <div>
-          <strong>Live Test:</strong>
-          <p id="vendingOutput" style="color:var(--accent); margin-top:4px; font-weight:600;">Click a button to compare!</p>
-        </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button onclick="testVending()">🥤 Press B4 (Deterministic)</button>
-          <button class="primary" onclick="testAIButton()">🤖 Ask AI for a Snack (Generative)</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 7: HISTORY OF COMPUTER AUTOMATION -->
+    <!-- SLIDE 11: HISTORY OF COMPUTER AUTOMATION -->
     <section class="slide" data-notes="Highlight that 'computer' used to be a job title held mostly by women (like Katherine Johnson at NASA and the ENIAC programmers)! Then show how coding shifted from exact syntax rules to directing AI.">
       <span class="tag">4. History of Automation • History</span>
       <h2>When "Computer" Was a Job Title 👩‍💻➡️🤖</h2>
@@ -958,6 +926,38 @@
       <div class="card" style="margin-top:16px;" id="eraDetail">
         <h3>Era 1: When Women Were Called "Computers"</h3>
         <p>Before electronic machines, teams of brilliant women (like <strong>Katherine Johnson</strong> at NASA and the <strong>ENIAC</strong> programmers) were literally called "computers"—doing complex rocket and trajectory math by hand!</p>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
+    <section class="slide" data-notes="Compare traditional deterministic programming (same input = same output, like a vending machine) with generative AI (non-deterministic, creative, needs testing). Try the two snack buttons!">
+      <span class="tag">4b. Programming Shift</span>
+      <h2>Deterministic vs. Generative Programming 🥤🎨</h2>
+      <p class="subtitle">Traditional code follows exact rules. Generative AI predicts possibilities—so we use each one for different jobs.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🥤 Deterministic (Traditional Code)</h3>
+          <p><strong>Rule:</strong> Same input → <strong>exact same output</strong>, every single time.</p>
+          <p style="margin-top:8px;"><strong>Best for:</strong> Calculators, bank balances, game physics, passwords—places where "creative" = broken!</p>
+        </div>
+
+        <div class="card">
+          <h3>🎨 Generative (LLMs)</h3>
+          <p><strong>Rule:</strong> Same input → <strong>different outputs</strong> (non-deterministic).</p>
+          <p style="margin-top:8px;"><strong>Best for:</strong> Brainstorming, summarizing, translating, messy human language—places where there isn't just one right answer.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
+        <div>
+          <strong>Live Test:</strong>
+          <p id="vendingOutput" style="color:var(--accent); margin-top:4px; font-weight:600;">Click a button to compare!</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="testVending()">🥤 Press B4 (Deterministic)</button>
+          <button class="primary" onclick="testAIButton()">🤖 Ask AI for a Snack (Generative)</button>
+        </div>
       </div>
     </section>
 
