@@ -622,41 +622,78 @@
       </div>
     </section>
 
-    <!-- SLIDE 5: HOW DO LLMS WORK? (y = wx + b INTERACTIVE) -->
-    <section class="slide" data-notes="Now break down how y = wx + b actually works! Test x = 1, 3, 10 with the class, and explain how wiring billions of these together lets an AI learn any complex pattern.">
+    <!-- SLIDE 5: HOW DO LLMS WORK? (y = wx + b INTERACTIVE + NEURONS) -->
+    <section class="slide" data-notes="Define a Neuron clearly: one tiny math unit running y = wx + b + a squiggle (ReLU). Point out how signals flow through layers of neurons, and watch the x = 1, 3, 10 example auto-cycle!">
       <span class="tag">3. How Do LLMs Work? • Math</span>
-      <h2>The Building Block: <code>y = wx + b</code> 📈</h2>
-      <p class="subtitle">No magic—just <strong>8th-grade math</strong> stacked billions of times!</p>
+      <h2>What Is a Neuron? <code>y = wx + b</code> + Layers 🧠📈</h2>
+      <p class="subtitle"><strong>Definition:</strong> A <strong>neuron</strong> is one tiny math unit (<code>y = wx + b</code> + a squiggle) that takes numbers in and passes a number forward.</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>📐 Try the Function (<code>w = 2, b = 1</code>)</h3>
+          <h3>📐 Inside 1 Neuron (<code>w = 2, b = 1</code>)</h3>
           <ul style="margin-bottom:10px; font-size:0.95rem;">
-            <li><strong>x</strong>: your input</li>
+            <li><strong>x</strong>: input number</li>
             <li><strong>w</strong>: how much it matters (weight)</li>
             <li><strong>b</strong>: a little nudge (bias)</li>
           </ul>
           <div class="pill-row">
-            <button onclick="calcFx(1)">x = 1</button>
-            <button onclick="calcFx(3)">x = 3</button>
-            <button onclick="calcFx(10)">x = 10</button>
-            <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 7</span>
+            <button class="fx-btn selected" id="fxBtn1" onclick="calcFx(1, true)">x = 1</button>
+            <button class="fx-btn" id="fxBtn3" onclick="calcFx(3, true)">x = 3</button>
+            <button class="fx-btn" id="fxBtn10" onclick="calcFx(10, true)">x = 10</button>
+            <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 3</span>
           </div>
+          <p style="margin-top:8px; font-size:0.9rem;">One neuron only draws a straight line. Wire <strong>billions</strong> into layers—and they can learn anything!</p>
         </div>
 
         <div class="card">
-          <h3>🕸️ Stack Billions of Them</h3>
-          <p>One <code>y = wx + b</code> only draws a straight line. Add a tiny "squiggle" (ReLU) and wire <strong>billions</strong> of them into layers—and suddenly it can learn <em>any</em> pattern: English, art, or music!</p>
-          <svg class="svg-box" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px;">
-            <rect x="8" y="30" width="76" height="44" rx="10" fill="#1b2444" stroke="#818cf8" stroke-width="1.8"/>
-            <text x="24" y="56" fill="#f3f6ff" font-size="12" font-weight="bold">Input x</text>
-            <path d="M84 52 L116 52" stroke="#5eead4" stroke-width="2.5"/>
-            <rect x="116" y="25" width="104" height="54" rx="10" fill="#1b2444" stroke="#5eead4" stroke-width="1.8"/>
-            <text x="132" y="49" fill="#5eead4" font-size="12" font-weight="bold">y = wx + b</text>
-            <text x="134" y="66" fill="#9fb0d9" font-size="10.5">+ squiggle</text>
-            <path d="M220 52 L252 52" stroke="#5eead4" stroke-width="2.5"/>
-            <rect x="252" y="30" width="98" height="44" rx="10" fill="#1b2444" stroke="#34d399" stroke-width="1.8"/>
-            <text x="266" y="56" fill="#34d399" font-size="12" font-weight="bold">Next Word!</text>
+          <h3>🕸️ Many Neurons Working Together</h3>
+          <p style="font-size:0.9rem; margin-bottom:6px;">Watch signals auto-cycle from <strong>Inputs</strong> → <strong>Hidden Layers</strong> → <strong>Output</strong>:</p>
+          <svg class="svg-box" viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg" id="nnSvg">
+            <!-- Connections -->
+            <g stroke="#818cf8" stroke-opacity="0.28" stroke-width="1.3">
+              <!-- L0 (3) to L1 (5) -->
+              <line x1="45" y1="42" x2="140" y2="25"/><line x1="45" y1="42" x2="140" y2="56"/><line x1="45" y1="42" x2="140" y2="87"/><line x1="45" y1="42" x2="140" y2="118"/><line x1="45" y1="42" x2="140" y2="149"/>
+              <line x1="45" y1="87" x2="140" y2="25"/><line x1="45" y1="87" x2="140" y2="56"/><line x1="45" y1="87" x2="140" y2="87"/><line x1="45" y1="87" x2="140" y2="118"/><line x1="45" y1="87" x2="140" y2="149"/>
+              <line x1="45" y1="132" x2="140" y2="25"/><line x1="45" y1="132" x2="140" y2="56"/><line x1="45" y1="132" x2="140" y2="87"/><line x1="45" y1="132" x2="140" y2="118"/><line x1="45" y1="132" x2="140" y2="149"/>
+              <!-- L1 (5) to L2 (4) -->
+              <line x1="140" y1="25" x2="240" y2="38"/><line x1="140" y1="25" x2="240" y2="71"/><line x1="140" y1="56" x2="240" y2="38"/><line x1="140" y1="56" x2="240" y2="71"/><line x1="140" y1="56" x2="240" y2="104"/>
+              <line x1="140" y1="87" x2="240" y2="71"/><line x1="140" y1="87" x2="240" y2="104"/><line x1="140" y1="118" x2="240" y2="71"/><line x1="140" y1="118" x2="240" y2="104"/><line x1="140" y1="118" x2="240" y2="137"/>
+              <line x1="140" y1="149" x2="240" y2="104"/><line x1="140" y1="149" x2="240" y2="137"/>
+              <!-- L2 (4) to L3 (3) -->
+              <line x1="240" y1="38" x2="335" y2="42"/><line x1="240" y1="38" x2="335" y2="87"/><line x1="240" y1="71" x2="335" y2="42"/><line x1="240" y1="71" x2="335" y2="87"/>
+              <line x1="240" y1="104" x2="335" y2="87"/><line x1="240" y1="104" x2="335" y2="132"/><line x1="240" y1="137" x2="335" y2="87"/><line x1="240" y1="137" x2="335" y2="132"/>
+            </g>
+            <!-- Layer 0: Input (3) -->
+            <g class="nn-layer" data-layer="0">
+              <circle cx="45" cy="42" r="9" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
+              <circle cx="45" cy="87" r="9" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
+              <circle cx="45" cy="132" r="9" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
+              <text x="23" y="166" fill="#9fb0d9" font-size="10.5">Inputs</text>
+            </g>
+            <!-- Layer 1: Hidden 1 (5) -->
+            <g class="nn-layer" data-layer="1">
+              <circle cx="140" cy="25" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="140" cy="56" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="140" cy="87" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="140" cy="118" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="140" cy="149" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <text x="115" y="168" fill="#9fb0d9" font-size="10.5">Layer 1</text>
+            </g>
+            <!-- Layer 2: Hidden 2 (4) -->
+            <g class="nn-layer" data-layer="2">
+              <circle cx="240" cy="38" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="240" cy="71" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="240" cy="104" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <circle cx="240" cy="137" r="9" fill="#1b2444" stroke="#5eead4" stroke-width="2"/>
+              <text x="218" y="168" fill="#9fb0d9" font-size="10.5">Layer 2</text>
+            </g>
+            <!-- Layer 3: Output (3) -->
+            <g class="nn-layer" data-layer="3">
+              <circle cx="335" cy="42" r="9" fill="#1b2444" stroke="#34d399" stroke-width="2"/>
+              <circle cx="335" cy="87" r="9" fill="#1b2444" stroke="#34d399" stroke-width="2"/>
+              <circle cx="335" cy="132" r="9" fill="#1b2444" stroke="#34d399" stroke-width="2"/>
+              <text x="312" y="166" fill="#34d399" font-size="10.5" font-weight="bold">Output</text>
+            </g>
           </svg>
         </div>
       </div>
@@ -738,7 +775,22 @@
           <p style="font-size:1.2rem; color:var(--text); margin:10px 0;"><em>"Peanut butter and ________"</em></p>
           <button onclick="toggleReveal('auto1')">Show AI Probabilities</button>
           <div class="reveal-box" id="auto1">
-            <p><strong>jelly</strong> — 78% &nbsp;|&nbsp; <strong>banana</strong> — 14% &nbsp;|&nbsp; <strong>honey</strong> — 6% &nbsp;|&nbsp; <strong>pickles</strong> — 2% 🥒</p>
+            <div class="prob-row" data-prob="0" style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:3px;"><span><strong>jelly</strong></span><span>78%</span></div>
+              <div style="height:10px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;"><div class="prob-fill" style="width:78%; height:100%; background:#5eead4; transition:filter 0.25s;"></div></div>
+            </div>
+            <div class="prob-row" data-prob="1" style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:3px;"><span><strong>banana</strong></span><span>14%</span></div>
+              <div style="height:10px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;"><div class="prob-fill" style="width:14%; height:100%; background:#818cf8; transition:filter 0.25s;"></div></div>
+            </div>
+            <div class="prob-row" data-prob="2" style="margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:3px;"><span><strong>honey</strong></span><span>6%</span></div>
+              <div style="height:10px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;"><div class="prob-fill" style="width:6%; height:100%; background:#fbbf24; transition:filter 0.25s;"></div></div>
+            </div>
+            <div class="prob-row" data-prob="3">
+              <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:3px;"><span><strong>pickles 🥒</strong></span><span>2%</span></div>
+              <div style="height:10px; background:rgba(255,255,255,0.08); border-radius:999px; overflow:hidden;"><div class="prob-fill" style="width:2%; height:100%; background:#fb7185; transition:filter 0.25s;"></div></div>
+            </div>
           </div>
         </div>
 
@@ -1027,10 +1079,46 @@
     function togglePixel(idx) { pixels[idx] = pixels[idx] ? 0 : 255; renderPixels(); }
     function setPixelPreset(name) { pixels = [...presets[name]]; renderPixels(); }
 
-    // Slide 4: y = wx + b
-    function calcFx(x) {
+    // Slide 5: y = wx + b + auto-cycling neurons & bars
+    let fxAuto = true;
+    const fxValues = [1, 3, 10];
+    let fxIdx = 0;
+    function calcFx(x, manual = false) {
+      if (manual) fxAuto = false;
       document.getElementById("fxOutput").textContent = `y = ${2 * x + 1}`;
+      [1, 3, 10].forEach(v => {
+        const btn = document.getElementById(`fxBtn${v}`);
+        if (btn) btn.style.borderColor = v === x ? "var(--accent)" : "var(--border)";
+      });
     }
+
+    let nnStep = 0;
+    let probStep = 0;
+    setInterval(() => {
+      // Auto-cycle neural net layers on Slide 5
+      document.querySelectorAll("#nnSvg .nn-layer").forEach((layer, idx) => {
+        const active = idx === nnStep;
+        layer.querySelectorAll("circle").forEach(c => {
+          c.setAttribute("fill", active ? "#fbbf24" : "#1b2444");
+          c.setAttribute("r", active ? "10.5" : "9");
+        });
+      });
+      nnStep = (nnStep + 1) % 4;
+
+      // Auto-cycle x = 1, 3, 10 until manually clicked
+      if (fxAuto) {
+        fxIdx = (fxIdx + 1) % fxValues.length;
+        calcFx(fxValues[fxIdx], false);
+      }
+
+      // Auto-cycle probability bars on Slide 8
+      document.querySelectorAll("#auto1 .prob-row").forEach((row, idx) => {
+        row.style.opacity = idx === probStep ? "1" : "0.55";
+        const fill = row.querySelector(".prob-fill");
+        if (fill) fill.style.filter = idx === probStep ? "brightness(1.25)" : "none";
+      });
+      probStep = (probStep + 1) % 4;
+    }, 950);
 
     // Slide 5: Attention
     function setAttn(mode) {
