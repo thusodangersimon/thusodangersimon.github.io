@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 12</span>
+      <span id="slideCounter">1 / 13</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -486,55 +486,74 @@
 
   <main class="stage">
 
-    <!-- SLIDE 1: HOW I GOT INTO AI (ASTRO TO BUSINESS) -->
-    <section class="slide active" data-notes="Start with your story: studying galaxies and giant datasets in astrophysics, then realizing businesses had the exact same data-detective problems (fraud, recommendations, insights).">
+    <!-- SLIDE 1: TITLE SLIDE -->
+    <section class="slide active" data-notes="Welcome the class! Keep it short and energetic: today we're exploring how AI actually works, how it connects to their four classes, and why their human voice matters.">
+      <div style="text-align:center; padding: 12px 0;">
+        <span class="tag">Middle School AI Expedition</span>
+        <h1 style="font-size: clamp(2.4rem, 5vw, 3.8rem); margin-top: 8px;">From Stars to AI 🚀</h1>
+        <p class="subtitle" style="margin: 14px auto 26px;">
+          How Math, Science, History &amp; Your Human Voice Power Artificial Intelligence
+        </p>
+        <p style="color:var(--accent); font-weight:700; font-size:1.1rem; margin-bottom:28px;">
+          Presented by Thuso
+        </p>
+        <div class="card" style="max-width:440px; margin:0 auto; padding:18px;">
+          <svg class="svg-box" viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="45" cy="45" r="4" fill="#fbbf24"/>
+            <circle cx="95" cy="30" r="3" fill="#fbbf24"/>
+            <circle cx="120" cy="80" r="5" fill="#fbbf24"/>
+            <circle cx="60" cy="120" r="4" fill="#fbbf24"/>
+            <circle cx="105" cy="150" r="3" fill="#fbbf24"/>
+            <line x1="45" y1="45" x2="95" y2="30" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
+            <line x1="95" y1="30" x2="120" y2="80" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
+            <line x1="120" y1="80" x2="60" y2="120" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
+            <line x1="60" y1="120" x2="105" y2="150" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
+            <text x="35" y="180" fill="#fbbf24" font-size="12" font-weight="bold">Astrophysics</text>
+
+            <path d="M155 95 L195 95" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="195,89 207,95 195,101" fill="#5eead4"/>
+
+            <circle cx="235" cy="50" r="7" fill="#818cf8"/>
+            <circle cx="235" cy="95" r="7" fill="#818cf8"/>
+            <circle cx="235" cy="140" r="7" fill="#818cf8"/>
+            <circle cx="290" cy="70" r="7" fill="#5eead4"/>
+            <circle cx="290" cy="120" r="7" fill="#5eead4"/>
+            <circle cx="335" cy="95" r="8" fill="#34d399"/>
+            <g stroke="#818cf8" stroke-opacity="0.45" stroke-width="1.5">
+              <line x1="235" y1="50" x2="290" y2="70"/><line x1="235" y1="50" x2="290" y2="120"/>
+              <line x1="235" y1="95" x2="290" y2="70"/><line x1="235" y1="95" x2="290" y2="120"/>
+              <line x1="235" y1="140" x2="290" y2="70"/><line x1="235" y1="140" x2="290" y2="120"/>
+              <line x1="290" y1="70" x2="335" y2="95"/><line x1="290" y1="120" x2="335" y2="95"/>
+            </g>
+            <text x="235" y="180" fill="#5eead4" font-size="12" font-weight="bold">Business &amp; AI</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: HOW I GOT INTO AI (ASTRO TO BUSINESS SIMILARITIES) -->
+    <section class="slide" data-notes="Explain how jumping from astrophysics to business AI wasn't starting over—both fields use the exact same 4 tools: large data, math, programming, and the scientific method!">
       <span class="tag">1. How I Got Into AI</span>
-      <h1>From Astrophysics to Business 🚀</h1>
+      <h2>From Astrophysics to AI: Same Toolkit! 🔭➡️🤖</h2>
       <p class="subtitle">
-        Hi, I'm <strong>Thuso</strong>! I started out studying <strong>stars and galaxies</strong>, and spent the last 15 years using that same math &amp; data skillset to build AI for businesses.
+        I started out studying <strong>stars and galaxies</strong>, and spent the last 15 years building AI for businesses. Turns out, both use the <strong>exact same 4 skills</strong>:
       </p>
       <div class="grid-2">
         <div class="card">
-          <h3>Our Roadmap Today</h3>
-          <ul>
-            <li><strong>1–2.</strong> From Stars to Business &amp; Brain-Inspired ML</li>
-            <li><strong>3–6.</strong> How LLMs Work (Tokens, Math, Semantics &amp; RL)</li>
-            <li><strong>7–8.</strong> History of Automation &amp; Directing AI (Scientific Method)</li>
-            <li><strong>9.</strong> Calculators Were Going to Ruin Us!</li>
-            <li><strong>10.</strong> Why We're Starting to Sound the Same (Human Voice)</li>
-            <li><strong>11.</strong> The Future: Small Focused LLMs &amp; Personal Agents</li>
-          </ul>
+          <h3>📊 1. Large Data</h3>
+          <p><strong>Astro:</strong> Millions of stars, telescope images &amp; cosmic signals.<br><strong>AI:</strong> Billions of words, photos &amp; customer patterns.</p>
         </div>
-        <div class="card" style="display:flex; align-items:center; justify-content:center;">
-          <svg class="svg-box" viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="45" cy="50" r="4" fill="#fbbf24"/>
-            <circle cx="95" cy="35" r="3" fill="#fbbf24"/>
-            <circle cx="120" cy="85" r="5" fill="#fbbf24"/>
-            <circle cx="60" cy="125" r="4" fill="#fbbf24"/>
-            <circle cx="105" cy="155" r="3" fill="#fbbf24"/>
-            <line x1="45" y1="50" x2="95" y2="35" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
-            <line x1="95" y1="35" x2="120" y2="85" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
-            <line x1="120" y1="85" x2="60" y2="125" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
-            <line x1="60" y1="125" x2="105" y2="155" stroke="#fbbf24" stroke-opacity="0.4" stroke-width="1.5"/>
-            <text x="35" y="185" fill="#fbbf24" font-size="12" font-weight="bold">Astrophysics</text>
-
-            <path d="M155 100 L195 100" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
-            <polygon points="195,94 207,100 195,106" fill="#5eead4"/>
-
-            <circle cx="235" cy="55" r="7" fill="#818cf8"/>
-            <circle cx="235" cy="100" r="7" fill="#818cf8"/>
-            <circle cx="235" cy="145" r="7" fill="#818cf8"/>
-            <circle cx="290" cy="75" r="7" fill="#5eead4"/>
-            <circle cx="290" cy="125" r="7" fill="#5eead4"/>
-            <circle cx="335" cy="100" r="8" fill="#34d399"/>
-            <g stroke="#818cf8" stroke-opacity="0.45" stroke-width="1.5">
-              <line x1="235" y1="55" x2="290" y2="75"/><line x1="235" y1="55" x2="290" y2="125"/>
-              <line x1="235" y1="100" x2="290" y2="75"/><line x1="235" y1="100" x2="290" y2="125"/>
-              <line x1="235" y1="145" x2="290" y2="75"/><line x1="235" y1="145" x2="290" y2="125"/>
-              <line x1="290" y1="75" x2="335" y2="100"/><line x1="290" y1="125" x2="335" y2="100"/>
-            </g>
-            <text x="235" y="185" fill="#5eead4" font-size="12" font-weight="bold">Business &amp; AI</text>
-          </svg>
+        <div class="card">
+          <h3>📐 2. Math</h3>
+          <p><strong>Astro:</strong> Statistics &amp; equations describing gravity and light.<br><strong>AI:</strong> Probability, linear algebra &amp; <code>y = wx + b</code>.</p>
+        </div>
+        <div class="card">
+          <h3>💻 3. Programming</h3>
+          <p><strong>Astro:</strong> Writing code to process telescope data automatically.<br><strong>AI:</strong> Writing code to train, test, and run models.</p>
+        </div>
+        <div class="card">
+          <h3>🔬 4. The Scientific Method</h3>
+          <p><strong>Astro:</strong> Form a hypothesis about space → test with observations.<br><strong>AI:</strong> Form a hypothesis → test prompts/models → evaluate!</p>
         </div>
       </div>
     </section>
