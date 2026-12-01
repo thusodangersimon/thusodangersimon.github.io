@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 17</span>
+      <span id="slideCounter">1 / 18</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -929,6 +929,29 @@
       </div>
     </section>
 
+    <!-- SLIDE 12: CALCULATORS WERE GOING TO RUIN US -->
+    <section class="slide" data-notes="Connect right from History! Compare the 1970s calculator panic to today's AI panic. Ask kids: if you accidentally type 20 x 50 instead of 20 x 5, how do you catch it? Only if you learned the basics first!">
+      <span class="tag">4b. History of Tools • Math &amp; English</span>
+      <h2>"Calculators Are Going to Ruin Us!" 🧮😱</h2>
+      <p class="subtitle">In the 1970s, people panicked that pocket calculators would destroy math. Sound familiar?</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>💪 Without AI (Building Your Weird-Detector)</h3>
+          <p>Why do we still learn multiplication tables?</p>
+          <p style="margin-top:8px;">Because if you accidentally hit <code>20 × 50</code> instead of <code>20 × 5</code> and get <code>1,000</code>, your brain's <strong>weird-detector</strong> catches the mistake!</p>
+        </div>
+        <div class="card">
+          <h3>⚡ With AI (Power Tool)</h3>
+          <p>Once you know what <em>good</em> writing and <em>reasonable</em> math look like, AI helps you move faster and test ideas.</p>
+          <button style="margin-top:12px;" onclick="toggleReveal('calc1')">The Golden Rule</button>
+          <div class="reveal-box" id="calc1">
+            Use AI as a <strong>bicycle for your brain</strong>—not a robot you send to ride the bike while you stay on the couch.
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SLIDE 12: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
     <section class="slide" data-notes="Compare traditional deterministic programming (same input = same output, like a vending machine) with generative AI (non-deterministic, creative, needs testing). Try the two snack buttons!">
       <span class="tag">4b. Programming Shift</span>
@@ -993,30 +1016,41 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: CALCULATORS WERE GOING TO RUIN US -->
-    <section class="slide" data-notes="Compare the 1970s calculator panic to today's AI panic. Ask kids: if you accidentally type 20 x 50 instead of 20 x 5, how do you catch it? Only if you learned the basics first!">
-      <span class="tag">5. Learning With vs. Without AI • Math &amp; English</span>
-      <h2>"Calculators Are Going to Ruin Us!" 🧮😱</h2>
-      <p class="subtitle">In the 1970s, people panicked that pocket calculators would destroy math. Sound familiar?</p>
+    <!-- SLIDE 15: COMMON USE CASES FOR LLMS -->
+    <section class="slide" data-notes="Walk through the most common real-world ways people use LLMs—from coding and tutoring to summarizing documents (RAG) and planning budgets/projects.">
+      <span class="tag">5b. Real-World AI</span>
+      <h2>Common Use Cases for LLMs 🛠️✨</h2>
+      <p class="subtitle">Where are LLMs actually useful in school, life, and work?</p>
 
-      <div class="grid-2">
+      <div class="grid-3">
         <div class="card">
-          <h3>💪 Without AI (Building Your Weird-Detector)</h3>
-          <p>Why do we still learn multiplication tables?</p>
-          <p style="margin-top:8px;">Because if you accidentally hit <code>20 × 50</code> instead of <code>20 × 5</code> and get <code>1,000</code>, your brain's <strong>weird-detector</strong> catches the mistake!</p>
+          <h3>💻 Coding &amp; Debugging</h3>
+          <p>Explaining error messages, writing starter code, and helping build apps or games faster.</p>
         </div>
         <div class="card">
-          <h3>⚡ With AI (Power Tool)</h3>
-          <p>Once you know what <em>good</em> writing and <em>reasonable</em> math look like, AI helps you move faster and test ideas.</p>
-          <button style="margin-top:12px;" onclick="toggleReveal('calc1')">The Golden Rule</button>
-          <div class="reveal-box" id="calc1">
-            Use AI as a <strong>bicycle for your brain</strong>—not a robot you send to ride the bike while you stay on the couch.
-          </div>
+          <h3>🎓 24/7 Study Tutor</h3>
+          <p>Breaking down tricky math or science steps—<em>"Explain photosynthesis like I'm 12."</em></p>
+        </div>
+        <div class="card">
+          <h3>💡 Brainstorming</h3>
+          <p>Getting unstuck on science fair ideas, story plots, or presentation outlines.</p>
+        </div>
+        <div class="card">
+          <h3>📚 Summarizing &amp; Q&amp;A</h3>
+          <p>Turning a 20-page PDF into key bullet points (especially with <strong>RAG</strong>!).</p>
+        </div>
+        <div class="card">
+          <h3>🌍 Translation</h3>
+          <p>Translating between languages and adjusting tone (formal email vs. casual text).</p>
+        </div>
+        <div class="card">
+          <h3>💰 Planning &amp; Budgets</h3>
+          <p>Organizing schedules, allowance/savings plans, or comparing options.</p>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 9: LIMITED LLMS -> SOUNDING THE SAME & HUMAN VOICE -->
+    <!-- SLIDE 16: LIMITED LLMS -> SOUNDING THE SAME & HUMAN VOICE -->
     <section class="slide" data-notes="Connect directly to English class! Because millions of people use the same 3-4 LLMs, writing is converging toward one generic 'AI voice'. Click the toggle to compare AI Voice vs Human Voice.">
       <span class="tag">6. English • What Does It Mean to Have a Human Voice?</span>
       <h2>Why Are We All Starting to Sound the Same? 🦜</h2>
