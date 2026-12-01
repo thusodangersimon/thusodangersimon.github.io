@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 13</span>
+      <span id="slideCounter">1 / 14</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -591,17 +591,47 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: HOW DO LLMS WORK? (y = wx + b + MATH MEME) -->
-    <section class="slide" data-notes="Start with 8th-grade math! Point out that AI isn't magic—it's billions of y = wx + b functions stacked together with a squiggle (ReLU) between layers. Show the meme!">
+    <!-- SLIDE 4: STANDALONE MATH MEME -->
+    <section class="slide" data-notes="Give them a second to read the meme and laugh! Then ask: 'Who remembers y = mx + b from math class?' That's literally the core building block of modern AI.">
       <span class="tag">3. How Do LLMs Work? • Math</span>
-      <h2>It Starts With One Simple Function: <code>y = wx + b</code> 📈</h2>
+      <div class="card" style="max-width:740px; margin:0 auto; background:#f8fafc; color:#0f172a; border-radius:20px; padding:26px 28px; box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <div style="width:42px; height:42px; border-radius:50%; background:#0f172a; display:flex; align-items:center; justify-content:center; color:#fbbf24; font-weight:800; font-size:1.1rem;">◉</div>
+          <div>
+            <div style="font-weight:800; font-size:1rem; color:#0f172a;">NEURON</div>
+            <div style="font-size:0.85rem; color:#64748b;">@neuron.machinelearning</div>
+          </div>
+        </div>
+        <p style="font-size:1.12rem; line-height:1.45; color:#0f172a; margin-bottom:16px;">
+          You learned this in 8th grade. Silicon Valley renamed it "artificial intelligence" and raised billions on it. If you still think AI is magic, you skipped math class. 💀
+        </p>
+        <div style="background:#e2e8f0; border-radius:14px; padding:24px 16px; text-align:center; margin-bottom:16px;">
+          <span style="font-family: 'Georgia', 'Times New Roman', serif; font-style:italic; font-size:clamp(2.4rem, 6vw, 4rem); color:#0f172a; letter-spacing:3px;">
+            y = w x + b
+          </span>
+        </div>
+        <div style="border-top:1px solid #cbd5e1; padding-top:14px; font-size:0.98rem; line-height:1.5; color:#1e293b;">
+          <p style="margin-bottom:8px;">
+            <strong>x:</strong> your input &nbsp;•&nbsp;
+            <strong>w:</strong> how much it matters &nbsp;•&nbsp;
+            <strong>b:</strong> a little nudge
+          </p>
+          <p style="margin-bottom:8px;">Do that a few billion times, add a squiggle (ReLU) between layers, and you get ChatGPT.</p>
+          <p style="font-weight:700; color:#0f172a;">Your math teacher was right. You would need this.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HOW DO LLMS WORK? (y = wx + b INTERACTIVE) -->
+    <section class="slide" data-notes="Now break down how y = wx + b actually works! Test x = 1, 3, 10 with the class, and explain how wiring billions of these together lets an AI learn any complex pattern.">
+      <span class="tag">3. How Do LLMs Work? • Math</span>
+      <h2>The Building Block: <code>y = wx + b</code> 📈</h2>
       <p class="subtitle">No magic—just <strong>8th-grade math</strong> stacked billions of times!</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>📐 The Building Block</h3>
-          <p>Every neuron in an LLM runs a simple equation: <code>y = wx + b</code> (here <code>w=2, b=1</code>):</p>
-          <ul style="margin-bottom:10px; font-size:0.92rem;">
+          <h3>📐 Try the Function (<code>w = 2, b = 1</code>)</h3>
+          <ul style="margin-bottom:10px; font-size:0.95rem;">
             <li><strong>x</strong>: your input</li>
             <li><strong>w</strong>: how much it matters (weight)</li>
             <li><strong>b</strong>: a little nudge (bias)</li>
@@ -612,12 +642,22 @@
             <button onclick="calcFx(10)">x = 10</button>
             <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 7</span>
           </div>
-          <p style="margin-top:8px;">Do that a few <strong>billion</strong> times + add a squiggle (ReLU) between layers, and you get ChatGPT!</p>
         </div>
 
-        <div class="card" style="text-align:center;">
-          <h3>😂 Your Math Teacher Was Right</h3>
-          <img src="y-wx-b-meme.jpg" alt="y = wx + b meme" style="max-width:100%; max-height:300px; border-radius:10px; border:1px solid var(--border); margin-top:8px;" />
+        <div class="card">
+          <h3>🕸️ Stack Billions of Them</h3>
+          <p>One <code>y = wx + b</code> only draws a straight line. Add a tiny "squiggle" (ReLU) and wire <strong>billions</strong> of them into layers—and suddenly it can learn <em>any</em> pattern: English, art, or music!</p>
+          <svg class="svg-box" viewBox="0 0 360 110" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px;">
+            <rect x="8" y="30" width="76" height="44" rx="10" fill="#1b2444" stroke="#818cf8" stroke-width="1.8"/>
+            <text x="24" y="56" fill="#f3f6ff" font-size="12" font-weight="bold">Input x</text>
+            <path d="M84 52 L116 52" stroke="#5eead4" stroke-width="2.5"/>
+            <rect x="116" y="25" width="104" height="54" rx="10" fill="#1b2444" stroke="#5eead4" stroke-width="1.8"/>
+            <text x="132" y="49" fill="#5eead4" font-size="12" font-weight="bold">y = wx + b</text>
+            <text x="134" y="66" fill="#9fb0d9" font-size="10.5">+ squiggle</text>
+            <path d="M220 52 L252 52" stroke="#5eead4" stroke-width="2.5"/>
+            <rect x="252" y="30" width="98" height="44" rx="10" fill="#1b2444" stroke="#34d399" stroke-width="1.8"/>
+            <text x="266" y="56" fill="#34d399" font-size="12" font-weight="bold">Next Word!</text>
+          </svg>
         </div>
       </div>
     </section>
