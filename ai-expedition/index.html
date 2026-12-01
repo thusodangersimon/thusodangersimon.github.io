@@ -855,14 +855,14 @@
       <h2>AI Buzzwords, Translated 🗣️➡️📖</h2>
       <p class="subtitle">People love fancy words in AI—here is what they actually mean in plain English:</p>
 
-      <div class="grid-3">
+      <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
         <div class="card">
           <h3>💬 Prompt</h3>
           <p>The instructions or question you type into the AI.</p>
         </div>
         <div class="card">
           <h3>📏 Context Window</h3>
-          <p>The AI's <strong>short-term desk space</strong>—how much of your chat it can "see" at once before older stuff falls off.</p>
+          <p>The max <strong>tokens</strong> (input + reply) that fit in the AI's input array at once.</p>
         </div>
         <div class="card">
           <h3>🛡️ Guardrails</h3>
@@ -879,6 +879,14 @@
         <div class="card">
           <h3>🎛️ Weights</h3>
           <p>The billions of math knobs (<code>w</code> in <code>y = wx + b</code>) tuned during training.</p>
+        </div>
+        <div class="card">
+          <h3>🧪 Distillation</h3>
+          <p><strong>Teacher → Student:</strong> training a small, fast AI by having it copy a giant, smart AI.</p>
+        </div>
+        <div class="card">
+          <h3>📖 RAG (Open-Book)</h3>
+          <p>Looking up real documents <em>first</em> before answering, instead of guessing from memory.</p>
         </div>
       </div>
     </section>
