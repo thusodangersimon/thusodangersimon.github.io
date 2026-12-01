@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 14</span>
+      <span id="slideCounter">1 / 13</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -591,66 +591,42 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: HISTORY OF ML - BRAINS & PERCEPTRONS -->
-    <section class="slide" data-notes="Connect Science (how neurons fire in the brain) to Math (weights + bias in a perceptron). Have students toggle the 3 inputs to see how a perceptron makes a decision!">
-      <span class="tag">2. History of ML • Science &amp; Math</span>
-      <h2>From Brains to Perceptrons 🧠⚡</h2>
-      <p class="subtitle">Early AI scientists asked: <em>"Can we build a tiny math version of a brain cell?"</em> That's a <strong>Perceptron</strong> (1957)!</p>
+    <!-- SLIDE 4: HOW DO LLMS WORK? (y = wx + b + MATH MEME) -->
+    <section class="slide" data-notes="Start with 8th-grade math! Point out that AI isn't magic—it's billions of y = wx + b functions stacked together with a squiggle (ReLU) between layers. Show the meme!">
+      <span class="tag">3. How Do LLMs Work? • Math</span>
+      <h2>It Starts With One Simple Function: <code>y = wx + b</code> 📈</h2>
+      <p class="subtitle">No magic—just <strong>8th-grade math</strong> stacked billions of times!</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>🧬 Brain Neuron vs. Math Perceptron</h3>
-          <svg class="svg-box" viewBox="0 0 360 190" xmlns="http://www.w3.org/2000/svg">
-            <!-- Inputs -->
-            <circle cx="40" cy="45" r="14" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
-            <text x="33" y="50" fill="#f3f6ff" font-size="12" font-weight="bold">x₁</text>
-            <circle cx="40" cy="95" r="14" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
-            <text x="33" y="100" fill="#f3f6ff" font-size="12" font-weight="bold">x₂</text>
-            <circle cx="40" cy="145" r="14" fill="#1b2444" stroke="#818cf8" stroke-width="2"/>
-            <text x="33" y="150" fill="#f3f6ff" font-size="12" font-weight="bold">x₃</text>
-
-            <!-- Weights -->
-            <line x1="54" y1="45" x2="155" y2="95" stroke="#5eead4" stroke-width="2"/>
-            <line x1="54" y1="95" x2="155" y2="95" stroke="#5eead4" stroke-width="2"/>
-            <line x1="54" y1="145" x2="155" y2="95" stroke="#fb7185" stroke-width="2"/>
-            <text x="88" y="60" fill="#5eead4" font-size="11">w₁</text>
-            <text x="95" y="90" fill="#5eead4" font-size="11">w₂</text>
-            <text x="88" y="135" fill="#fb7185" font-size="11">w₃</text>
-
-            <!-- Sum + Fire -->
-            <circle cx="185" cy="95" r="30" fill="#1b2444" stroke="#fbbf24" stroke-width="2.5"/>
-            <text x="165" y="92" fill="#fbbf24" font-size="11" font-weight="bold">Add +</text>
-            <text x="163" y="107" fill="#fbbf24" font-size="11" font-weight="bold">Decide</text>
-
-            <path d="M215 95 L265 95" stroke="#34d399" stroke-width="3"/>
-            <polygon points="265,89 277,95 265,101" fill="#34d399"/>
-            <rect x="280" y="75" width="70" height="40" rx="10" fill="#1b2444" stroke="#34d399" stroke-width="2"/>
-            <text x="292" y="100" fill="#34d399" font-size="12" font-weight="bold">Output!</text>
-          </svg>
-          <p style="font-size:0.88rem;">Just like brain neurons collect signals and "fire" if they're strong enough, a perceptron adds weighted inputs to make a decision.</p>
+          <h3>📐 The Building Block</h3>
+          <p>Every neuron in an LLM runs a simple equation: <code>y = wx + b</code> (here <code>w=2, b=1</code>):</p>
+          <ul style="margin-bottom:10px; font-size:0.92rem;">
+            <li><strong>x</strong>: your input</li>
+            <li><strong>w</strong>: how much it matters (weight)</li>
+            <li><strong>b</strong>: a little nudge (bias)</li>
+          </ul>
+          <div class="pill-row">
+            <button onclick="calcFx(1)">x = 1</button>
+            <button onclick="calcFx(3)">x = 3</button>
+            <button onclick="calcFx(10)">x = 10</button>
+            <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 7</span>
+          </div>
+          <p style="margin-top:8px;">Do that a few <strong>billion</strong> times + add a squiggle (ReLU) between layers, and you get ChatGPT!</p>
         </div>
 
-        <div class="card">
-          <h3>🎮 Interactive Perceptron: Go to the Park?</h3>
-          <p>Click inputs to flip them ON/OFF (threshold = <strong>+2</strong>):</p>
-          <div class="pill-row">
-            <span class="chip selected" id="pChip0" onclick="togglePerceptron(0)">☀️ Sunny (+2)</span>
-            <span class="chip" id="pChip1" onclick="togglePerceptron(1)">👯 Friends Going (+2)</span>
-            <span class="chip" id="pChip2" onclick="togglePerceptron(2)">📚 Big Test Tomorrow (-3)</span>
-          </div>
-          <div style="margin-top:14px; padding:14px; border-radius:12px; background:var(--bg-card-alt);">
-            <p>Weighted Score: <strong id="pScore" style="color:var(--accent-3);">2</strong> (needs ≥ 2)</p>
-            <p id="pDecision" style="font-size:1.15rem; font-weight:700; margin-top:6px; color:var(--success);">✅ FIRE! Go to the park!</p>
-          </div>
+        <div class="card" style="text-align:center;">
+          <h3>😂 Your Math Teacher Was Right</h3>
+          <img src="y-wx-b-meme.jpg" alt="y = wx + b meme" style="max-width:100%; max-height:300px; border-radius:10px; border:1px solid var(--border); margin-top:8px;" />
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 3: HOW TOKENS WORK -->
-    <section class="slide" data-notes="Before a neural network can do math, we have to turn words and images into numbers. Let kids shout out a phrase for the live Tokenizer, and click the 4x4 pixel grid!">
-      <span class="tag">2. History of ML • Math (Tokenization)</span>
-      <h2>How Tokens Work: Words &amp; Images → Numbers 🔢</h2>
-      <p class="subtitle">Computers can't read English or see photos—they only do math on <strong>numbers</strong>.</p>
+    <!-- SLIDE 5: STEP 1 - TOKENIZATION (WORDS & IMAGES TO NUMBERS) -->
+    <section class="slide" data-notes="Before y = wx + b can run, words and images must become numbers. Let kids shout out a phrase for the live Tokenizer, and click squares on the 4x4 pixel grid!">
+      <span class="tag">3. How Do LLMs Work? • Step 1: Numbers</span>
+      <h2>Step 1: Words &amp; Images → Numbers (Tokens) 🔢</h2>
+      <p class="subtitle">Math functions can't multiply words or photos—everything becomes <strong>numbers</strong> first.</p>
 
       <div class="grid-2">
         <div class="card">
@@ -674,50 +650,10 @@
       </div>
     </section>
 
-    <!-- SLIDE 4: LLM DEEP DIVE 1 - PREDICTING THE NEXT WORD -->
-    <section class="slide" data-notes="Show how y = wx + b scales up to predicting the next word using probabilities. Click the Math Meme button for a laugh, then play Human Autocomplete!">
-      <span class="tag">3. Deep Dive: LLMs • Math</span>
-      <h2>Part 1: Predicting the Next Word 📈</h2>
-      <p class="subtitle">Stack billions of <code>y = wx + b</code> functions together, and the model outputs <strong>probabilities</strong> for the next token.</p>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>📐 From <code>y = wx + b</code> to ChatGPT</h3>
-          <p>Remember 8th-grade linear equations? (Here <code>w=2, b=1</code>):</p>
-          <ul style="margin-bottom:10px; font-size:0.9rem;">
-            <li><strong>x</strong>: input &nbsp;|&nbsp; <strong>w</strong>: how much it matters &nbsp;|&nbsp; <strong>b</strong>: a little nudge</li>
-          </ul>
-          <div class="pill-row">
-            <button onclick="calcFx(1)">x = 1</button>
-            <button onclick="calcFx(3)">x = 3</button>
-            <button onclick="calcFx(10)">x = 10</button>
-            <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 7</span>
-          </div>
-          <button style="margin-top:8px;" onclick="toggleReveal('memeBox')">😂 Show Math Meme</button>
-          <div class="reveal-box" id="memeBox" style="text-align:center;">
-            <img src="y-wx-b-meme.jpg" alt="y = wx + b meme" style="max-width:100%; max-height:280px; border-radius:10px; border:1px solid var(--border);" />
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>🎮 Game: Human Autocomplete</h3>
-          <p>Shout out the next word:</p>
-          <p style="font-size:1.25rem; color:var(--text); margin:12px 0;"><em>"Peanut butter and ________"</em></p>
-          <button onclick="toggleReveal('auto1')">Show AI Probabilities</button>
-          <div class="reveal-box" id="auto1">
-            <p><strong>jelly</strong> — 78%</p>
-            <p><strong>banana</strong> — 14%</p>
-            <p><strong>honey</strong> — 6%</p>
-            <p><strong>pickles</strong> — 2% 🥒</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 5: LLM DEEP DIVE 2 - SEMANTICS & ATTENTION -->
+    <!-- SLIDE 6: STEP 2 - SEMANTICS & ATTENTION -->
     <section class="slide" data-notes="Explain Semantics: AI puts words on a giant 3D 'meaning map' so similar ideas live near each other. Then toggle Attention to show how context shifts what 'it' refers to.">
-      <span class="tag">3. Deep Dive: LLMs • Semantics &amp; Attention</span>
-      <h2>Part 2: Semantics (Meaning) &amp; Attention 🗺️🔦</h2>
+      <span class="tag">3. How Do LLMs Work? • Step 2: Meaning</span>
+      <h2>Step 2: Semantics (Meaning) &amp; Attention 🗺️🔦</h2>
       <p class="subtitle">How does AI know what words <em>mean</em>—and which words belong together?</p>
 
       <div class="grid-2">
@@ -726,15 +662,12 @@
           <p>AI turns every token into coordinates on a giant map. Similar meanings live in the same neighborhood!</p>
           <svg class="svg-box" viewBox="0 0 360 165" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px;">
             <rect x="6" y="6" width="348" height="153" rx="12" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
-            <!-- Pet cluster -->
             <circle cx="85" cy="55" r="38" fill="rgba(94,234,212,0.08)" stroke="#5eead4" stroke-dasharray="4 3"/>
             <circle cx="72" cy="48" r="4" fill="#5eead4"/><text x="80" y="51" fill="#f3f6ff" font-size="11">dog</text>
             <circle cx="95" cy="68" r="4" fill="#5eead4"/><text x="103" y="71" fill="#f3f6ff" font-size="11">puppy</text>
-            <!-- Food cluster -->
             <circle cx="265" cy="108" r="40" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-dasharray="4 3"/>
             <circle cx="248" cy="102" r="4" fill="#fbbf24"/><text x="256" y="105" fill="#f3f6ff" font-size="11">pizza</text>
             <circle cx="272" cy="122" r="4" fill="#fbbf24"/><text x="280" y="125" fill="#f3f6ff" font-size="11">taco</text>
-            <!-- Word math -->
             <text x="20" y="144" fill="#818cf8" font-size="11.5" font-weight="bold">Word Math:  King − Man + Woman ≈ Queen 👑</text>
           </svg>
         </div>
@@ -752,30 +685,32 @@
       </div>
     </section>
 
-    <!-- SLIDE 6: LLM DEEP DIVE 3 - RL TRAINING AFTERWARDS -->
-    <section class="slide" data-notes="Pre-training just teaches the AI to predict internet text—which can be messy or unhelpful. Reinforcement Learning (RL) afterwards is like coaching or training a puppy with thumbs-up/thumbs-down feedback.">
-      <span class="tag">3. Deep Dive: LLMs • RL Training</span>
-      <h2>Part 3: Coaching the AI (RL Training) 🏆</h2>
-      <p class="subtitle">Predicting the internet makes AI smart—but <strong>Reinforcement Learning (RL)</strong> afterwards teaches it to actually be <em>helpful</em>.</p>
+    <!-- SLIDE 7: STEP 3 - NEXT WORD PREDICTION & RL COACHING -->
+    <section class="slide" data-notes="First play Human Autocomplete to show how all that math outputs probabilities (%) for the next word. Then explain RL Training: coaching the AI with thumbs-up/thumbs-down feedback so it's actually helpful.">
+      <span class="tag">3. How Do LLMs Work? • Step 3: Prediction &amp; RL</span>
+      <h2>Step 3: Next-Word Probabilities &amp; RL Coaching 🎯🏆</h2>
+      <p class="subtitle">First, the model predicts the next word (<code>%</code>). Then <strong>Reinforcement Learning (RL)</strong> coaches it to be helpful!</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>The 2-Step Training Recipe</h3>
-          <ul>
-            <li><strong>Step 1 — Pre-training:</strong> Read billions of pages to learn patterns &amp; language. (Like reading an entire library, including weird stuff!)</li>
-            <li style="margin-top:8px;"><strong>Step 2 — RL Training Afterwards:</strong> Humans (and reward models) give 👍 or 👎 so the AI learns what a <em>good</em> answer looks like.</li>
-          </ul>
+          <h3>🎮 Game: Human Autocomplete</h3>
+          <p>Shout out the next word:</p>
+          <p style="font-size:1.2rem; color:var(--text); margin:10px 0;"><em>"Peanut butter and ________"</em></p>
+          <button onclick="toggleReveal('auto1')">Show AI Probabilities</button>
+          <div class="reveal-box" id="auto1">
+            <p><strong>jelly</strong> — 78% &nbsp;|&nbsp; <strong>banana</strong> — 14% &nbsp;|&nbsp; <strong>honey</strong> — 6% &nbsp;|&nbsp; <strong>pickles</strong> — 2% 🥒</p>
+          </div>
         </div>
 
         <div class="card">
-          <h3>🎮 Be the RL Coach!</h3>
+          <h3>👍 Be the RL Coach!</h3>
           <p><strong>Student asks:</strong> <em>"How do I study for a math test?"</em></p>
-          <div style="margin-top:10px; display:flex; flex-direction:column; gap:10px;">
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
             <button style="text-align:left;" onclick="voteRL('bad')">
-              <strong>Option A:</strong> "Just stare at the book and hope for the best. Also, did you know turtles breathe through their butts?"
+              <strong>A:</strong> "Stare at the book and hope. Also, turtles breathe through their butts."
             </button>
             <button style="text-align:left;" onclick="voteRL('good')">
-              <strong>Option B:</strong> "Do 5 practice problems without notes, check which ones tripped you up, and review those formulas!"
+              <strong>B:</strong> "Do 5 practice problems without notes, then review the ones you missed!"
             </button>
           </div>
           <p id="rlFeedback" style="margin-top:10px; font-weight:600; color:var(--accent);"></p>
