@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 14</span>
+      <span id="slideCounter">1 / 16</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -806,6 +806,77 @@
             </button>
           </div>
           <p id="rlFeedback" style="margin-top:10px; font-weight:600; color:var(--accent);"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: LLM BASICS - NO MEMORY, STATELESS & OTHER QUIRKS -->
+    <section class="slide" data-notes="Explain that LLMs have 'goldfish memory'—every API call is stateless! The chat app has to re-send the entire conversation every single time you hit Enter. Also mention hallucinations, cutoff dates, and context limits.">
+      <span class="tag">3b. LLM Basics • Limitations &amp; Quirks</span>
+      <h2>LLM Basics: Goldfish Memory &amp; Other Quirks 🐠</h2>
+      <p class="subtitle">LLMs are <strong>stateless</strong>—they don't actually "remember" your last message! Every turn starts from scratch.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🔄 Stateless API Calls ("No Memory")</h3>
+          <p>When you send Message #3, the app secretly re-sends <strong>all</strong> of Messages #1 + #2 + #3 every single time!</p>
+          <svg class="svg-box" viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px;">
+            <rect x="8" y="15" width="138" height="44" rx="10" fill="#1b2444" stroke="#5eead4" stroke-width="1.6"/>
+            <text x="18" y="35" fill="#f3f6ff" font-size="11" font-weight="bold">App sends:</text>
+            <text x="18" y="50" fill="#5eead4" font-size="10.5">[Msg 1 + Msg 2 + Msg 3]</text>
+
+            <path d="M146 37 L186 37" stroke="#818cf8" stroke-width="2.5"/>
+            <polygon points="186,32 196,37 186,42" fill="#818cf8"/>
+
+            <rect x="196" y="15" width="154" height="44" rx="10" fill="#1b2444" stroke="#818cf8" stroke-width="1.6"/>
+            <text x="210" y="35" fill="#f3f6ff" font-size="11" font-weight="bold">LLM replies once</text>
+            <text x="210" y="50" fill="#fbbf24" font-size="10.5">...then forgets it all! 🐠</text>
+
+            <rect x="8" y="76" width="342" height="46" rx="10" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
+            <text x="20" y="96" fill="#9fb0d9" font-size="11">📏 <tspan fill="#fb7185" font-weight="bold">Context Window Limit:</tspan> If a chat gets too long,</text>
+            <text x="20" y="112" fill="#9fb0d9" font-size="11">older messages fall off the top and get forgotten!</text>
+          </svg>
+        </div>
+
+        <div class="card">
+          <h3>⚠️ 3 Other LLM Gotchas</h3>
+          <ul>
+            <li><strong>Hallucinations:</strong> Because it's predicting likely words, it can sound 100% confident while completely making up facts!</li>
+            <li style="margin-top:8px;"><strong>Knowledge Cutoff:</strong> Without web search, it only knows what existed when it was trained.</li>
+            <li style="margin-top:8px;"><strong>Bad at Exact Math:</strong> Predicting text ≠ calculating (`y = wx + b` is great at vibes, terrible at multiplying 9-digit numbers without a calculator tool).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
+    <section class="slide" data-notes="Compare traditional deterministic programming (same input = same output, like a vending machine) with generative AI (non-deterministic, creative, needs testing). Try the two snack buttons!">
+      <span class="tag">3c. Programming Shift</span>
+      <h2>Deterministic vs. Generative Programming 🥤🎨</h2>
+      <p class="subtitle">Traditional code follows exact rules. Generative AI predicts possibilities—so we use each one for different jobs.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🥤 Deterministic (Traditional Code)</h3>
+          <p><strong>Rule:</strong> Same input → <strong>exact same output</strong>, every single time.</p>
+          <p style="margin-top:8px;"><strong>Best for:</strong> Calculators, bank balances, game physics, passwords—places where "creative" = broken!</p>
+        </div>
+
+        <div class="card">
+          <h3>🎨 Generative (LLMs)</h3>
+          <p><strong>Rule:</strong> Same input → <strong>different outputs</strong> (non-deterministic).</p>
+          <p style="margin-top:8px;"><strong>Best for:</strong> Brainstorming, summarizing, translating, messy human language—places where there isn't just one right answer.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px; display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between;">
+        <div>
+          <strong>Live Test:</strong>
+          <p id="vendingOutput" style="color:var(--accent); margin-top:4px; font-weight:600;">Click a button to compare!</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button onclick="testVending()">🥤 Press B4 (Deterministic)</button>
+          <button class="primary" onclick="testAIButton()">🤖 Ask AI for a Snack (Generative)</button>
         </div>
       </div>
     </section>
@@ -1148,7 +1219,23 @@
       }
     }
 
-    // Slide 7: History of Automation
+    // Slide 10: Deterministic vs Generative
+    function testVending() {
+      document.getElementById("vendingOutput").textContent = "🥤 Output: Potato Chips (Every. Single. Time.)";
+    }
+    const aiSnacks = [
+      "🤖 Output: Spicy mango slices with lime!",
+      "🤖 Output: Warm chocolate chip cookies!",
+      "🤖 Output: Popcorn mixed with M&Ms!",
+      "🤖 Output: Apple slices and peanut butter!"
+    ];
+    let snackIdx = 0;
+    function testAIButton() {
+      snackIdx = (snackIdx + 1) % aiSnacks.length;
+      document.getElementById("vendingOutput").textContent = aiSnacks[snackIdx];
+    }
+
+    // Slide 11: History of Automation
     const eras = [
       {
         title: "Era 1: When Women Were Called \"Computers\"",
