@@ -477,7 +477,7 @@
       <div class="progress-bar" id="progressBar"></div>
     </div>
     <div class="controls">
-      <span id="slideCounter">1 / 16</span>
+      <span id="slideCounter">1 / 17</span>
       <button onclick="toggleNotes()" title="Toggle Speaker Notes (N)">📝 Notes</button>
       <button onclick="prevSlide()">← Prev</button>
       <button class="primary" onclick="nextSlide()">Next →</button>
@@ -849,7 +849,41 @@
       </div>
     </section>
 
-    <!-- SLIDE 10: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
+    <!-- SLIDE 10: LLM JARGON DECODER -->
+    <section class="slide" data-notes="Quick cheat sheet of AI buzzwords! Ask students which ones they've heard before (like 'hallucination' or 'guardrails') and use the simple metaphors on the cards.">
+      <span class="tag">3b. LLM Jargon Decoder</span>
+      <h2>AI Buzzwords, Translated 🗣️➡️📖</h2>
+      <p class="subtitle">People love fancy words in AI—here is what they actually mean in plain English:</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>💬 Prompt</h3>
+          <p>The instructions or question you type into the AI.</p>
+        </div>
+        <div class="card">
+          <h3>📏 Context Window</h3>
+          <p>The AI's <strong>short-term desk space</strong>—how much of your chat it can "see" at once before older stuff falls off.</p>
+        </div>
+        <div class="card">
+          <h3>🛡️ Guardrails</h3>
+          <p>Safety rules &amp; filters that block dangerous, mean, or off-limits answers.</p>
+        </div>
+        <div class="card">
+          <h3>👻 Hallucination</h3>
+          <p>When AI confidently makes up a fake fact because the words <em>sound</em> likely.</p>
+        </div>
+        <div class="card">
+          <h3>🌡️ Temperature</h3>
+          <p>The <strong>creativity dial</strong>: low = predictable &amp; strict; high = wild &amp; surprising.</p>
+        </div>
+        <div class="card">
+          <h3>🎛️ Weights</h3>
+          <p>The billions of math knobs (<code>w</code> in <code>y = wx + b</code>) tuned during training.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: DETERMINISTIC VS GENERATIVE PROGRAMMING -->
     <section class="slide" data-notes="Compare traditional deterministic programming (same input = same output, like a vending machine) with generative AI (non-deterministic, creative, needs testing). Try the two snack buttons!">
       <span class="tag">3c. Programming Shift</span>
       <h2>Deterministic vs. Generative Programming 🥤🎨</h2>
