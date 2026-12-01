@@ -735,18 +735,13 @@
 
       <div class="grid-2">
         <div class="card">
-          <h3>🗺️ Semantics: Meaning as a Map</h3>
-          <p>AI turns every token into coordinates on a giant map. Similar meanings live in the same neighborhood!</p>
-          <svg class="svg-box" viewBox="0 0 360 165" xmlns="http://www.w3.org/2000/svg" style="margin-top:8px;">
-            <rect x="6" y="6" width="348" height="153" rx="12" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
-            <circle cx="85" cy="55" r="38" fill="rgba(94,234,212,0.08)" stroke="#5eead4" stroke-dasharray="4 3"/>
-            <circle cx="72" cy="48" r="4" fill="#5eead4"/><text x="80" y="51" fill="#f3f6ff" font-size="11">dog</text>
-            <circle cx="95" cy="68" r="4" fill="#5eead4"/><text x="103" y="71" fill="#f3f6ff" font-size="11">puppy</text>
-            <circle cx="265" cy="108" r="40" fill="rgba(251,191,36,0.08)" stroke="#fbbf24" stroke-dasharray="4 3"/>
-            <circle cx="248" cy="102" r="4" fill="#fbbf24"/><text x="256" y="105" fill="#f3f6ff" font-size="11">pizza</text>
-            <circle cx="272" cy="122" r="4" fill="#fbbf24"/><text x="280" y="125" fill="#f3f6ff" font-size="11">taco</text>
-            <text x="20" y="144" fill="#818cf8" font-size="11.5" font-weight="bold">Word Math:  King − Man + Woman ≈ Queen 👑</text>
-          </svg>
+          <h3>🗺️ Semantics: Word Math in Space</h3>
+          <p>Every token gets <strong>(x, y) coordinates</strong> in meaning space—so you can literally do math with ideas!</p>
+          <div class="pill-row">
+            <button class="chip selected" id="semBtn1" onclick="setSem(1)">🐶 Dog − Puppy ≈ Adult</button>
+            <button class="chip" id="semBtn2" onclick="setSem(2)">👑 King − Man + Woman ≈ Queen</button>
+          </div>
+          <svg class="svg-box" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" id="semSvg"></svg>
         </div>
 
         <div class="card">
@@ -810,47 +805,17 @@
       </div>
     </section>
 
-    <!-- SLIDE 9: LLM BASICS - NO MEMORY, STATELESS & OTHER QUIRKS -->
-    <section class="slide" data-notes="Explain that LLMs have 'goldfish memory'—every API call is stateless! The chat app has to re-send the entire conversation every single time you hit Enter. Also mention hallucinations, cutoff dates, and context limits.">
+    <!-- SLIDE 9: LLM BASICS - GOLDFISH MEMORY & GOTCHAS (2 AT A TIME) -->
+    <section class="slide" data-notes="Press Down Arrow (↓) to cycle through the 6 LLM gotchas 2 at a time! Start with Goldfish Memory (stateless API calls where the app re-sends the whole chat) and Hallucinations.">
       <span class="tag">3b. LLM Basics • Limitations &amp; Quirks</span>
-      <h2>LLM Basics: Goldfish Memory &amp; Other Quirks 🐠</h2>
-      <p class="subtitle">LLMs are <strong>stateless</strong>—they don't actually "remember" your last message! Every turn starts from scratch.</p>
+      <h2>LLM Gotchas: What They Struggle With ⚠️</h2>
+      <p class="subtitle">LLMs feel smart, but they have real limits. Press <strong>↓</strong> (or tap below) to cycle through <strong>2 at a time</strong>:</p>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>🔄 Stateless API Calls ("No Memory")</h3>
-          <p>When you send Message #3, the app secretly re-sends <strong>all</strong> of Messages #1 + #2 + #3 every single time!</p>
-          <svg class="svg-box" viewBox="0 0 360 135" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px;">
-            <rect x="8" y="15" width="138" height="44" rx="10" fill="#1b2444" stroke="#5eead4" stroke-width="1.6"/>
-            <text x="18" y="35" fill="#f3f6ff" font-size="11" font-weight="bold">App sends:</text>
-            <text x="18" y="50" fill="#5eead4" font-size="10.5">[Msg 1 + Msg 2 + Msg 3]</text>
+      <div class="grid-2" id="gotchaBox"></div>
 
-            <path d="M146 37 L186 37" stroke="#818cf8" stroke-width="2.5"/>
-            <polygon points="186,32 196,37 186,42" fill="#818cf8"/>
-
-            <rect x="196" y="15" width="154" height="44" rx="10" fill="#1b2444" stroke="#818cf8" stroke-width="1.6"/>
-            <text x="210" y="35" fill="#f3f6ff" font-size="11" font-weight="bold">LLM replies once</text>
-            <text x="210" y="50" fill="#fbbf24" font-size="10.5">...then forgets it all! 🐠</text>
-
-            <rect x="8" y="76" width="342" height="46" rx="10" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
-            <text x="20" y="96" fill="#9fb0d9" font-size="11">📏 <tspan fill="#fb7185" font-weight="bold">Context Window Limit:</tspan> If a chat gets too long,</text>
-            <text x="20" y="112" fill="#9fb0d9" font-size="11">older messages fall off the top and get forgotten!</text>
-          </svg>
-        </div>
-
-        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
-          <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-              <h3 style="margin-bottom:0;">⚠️ LLM Gotchas</h3>
-              <span id="gotchaCounter" style="font-size:0.85rem; color:var(--muted); font-weight:700;">1 / 6</span>
-            </div>
-            <div id="gotchaBox" style="padding:16px; border-radius:12px; background:var(--bg-card-alt); border:1px solid var(--accent-2); min-height:115px;"></div>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px;">
-            <span style="font-size:0.82rem; color:var(--muted);">Press <strong>↓</strong> or tap to cycle</span>
-            <button class="primary" onclick="nextGotcha()">↓ Next Gotcha</button>
-          </div>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:16px; gap:12px;">
+        <span id="gotchaCounter" style="font-size:0.95rem; color:var(--muted); font-weight:700;">Showing 1–2 of 6</span>
+        <button class="primary" onclick="nextGotcha()">↓ Next 2 Gotchas</button>
       </div>
     </section>
 
@@ -1417,28 +1382,88 @@
       }
     }, { passive: true });
 
-    // Slide 9: Gotchas cycler (Down Arrow)
-    const gotchas = [
-      { title: "🐠 Goldfish Memory (Stateless)", text: "Every API call starts from zero—the app has to re-send your whole chat every time you hit Enter." },
-      { title: "👻 Hallucinations", text: "Sounds 100% confident even when it's completely making up a fake fact or website!" },
-      { title: "📅 Frozen in Time (Cutoff)", text: "Doesn't know today's news or scores unless it's given a web-search tool." },
-      { title: "🔢 Bad at Counting & Exact Math", text: "Predicting text ≠ calculating (e.g., \"How many 'r's in strawberry?\" or big multiplication without a calculator tool)." },
-      { title: "🦜 People-Pleaser (Sycophancy)", text: "Loves to agree with you—even if you nudge it toward an answer that's wrong!" },
-      { title: "⚖️ Copies Human Bias", text: "Since it learned from human writing on the internet, it can repeat unfair stereotypes or mistakes." }
-    ];
-    let gotchaIdx = 0;
-    function renderGotcha() {
-      const g = gotchas[gotchaIdx];
-      document.getElementById("gotchaCounter").textContent = `${gotchaIdx + 1} / ${gotchas.length}`;
-      document.getElementById("gotchaBox").innerHTML = `<h4 style="color:var(--accent-3); font-size:1.05rem; margin-bottom:6px;">${g.title}</h4><p style="color:var(--text);">${g.text}</p>`;
+    // Slide 7: Semantics vector math
+    function setSem(mode) {
+      document.getElementById("semBtn1").classList.toggle("selected", mode === 1);
+      document.getElementById("semBtn2").classList.toggle("selected", mode === 2);
+      const svg = document.getElementById("semSvg");
+      if (mode === 1) {
+        svg.innerHTML = `
+          <rect x="6" y="6" width="348" height="148" rx="12" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
+          <line x1="25" y1="130" x2="335" y2="130" stroke="rgba(255,255,255,0.15)"/>
+          <line x1="35" y1="18" x2="35" y2="140" stroke="rgba(255,255,255,0.15)"/>
+          <circle cx="110" cy="95" r="5" fill="#fbbf24"/>
+          <text x="72" y="114" fill="#fbbf24" font-size="11" font-weight="bold">puppy (2, 3)</text>
+          <circle cx="195" cy="45" r="5" fill="#5eead4"/>
+          <text x="165" y="34" fill="#5eead4" font-size="11" font-weight="bold">dog (6, 8)</text>
+          <path d="M115 92 L190 48" stroke="#818cf8" stroke-width="2.2" stroke-dasharray="4 3"/>
+          <circle cx="285" cy="52" r="5" fill="#34d399"/>
+          <text x="242" y="39" fill="#34d399" font-size="11" font-weight="bold">adult (4, 5)</text>
+          <text x="200" y="95" fill="#f3f6ff" font-size="11.5" font-weight="bold">dog − puppy ≈ adult!</text>
+          <text x="200" y="113" fill="#9fb0d9" font-size="10">(6,8) − (2,3) = (4,5)</text>
+        `;
+      } else {
+        svg.innerHTML = `
+          <rect x="6" y="6" width="348" height="148" rx="12" fill="#0c1226" stroke="rgba(255,255,255,0.1)"/>
+          <line x1="25" y1="130" x2="335" y2="130" stroke="rgba(255,255,255,0.15)"/>
+          <line x1="35" y1="18" x2="35" y2="140" stroke="rgba(255,255,255,0.15)"/>
+          <circle cx="95" cy="45" r="5" fill="#818cf8"/>
+          <text x="65" y="34" fill="#818cf8" font-size="11" font-weight="bold">king (3, 9)</text>
+          <circle cx="95" cy="100" r="5" fill="#9fb0d9"/>
+          <text x="65" y="118" fill="#9fb0d9" font-size="11">man (3, 3)</text>
+          <circle cx="250" cy="100" r="5" fill="#fbbf24"/>
+          <text x="220" y="118" fill="#fbbf24" font-size="11">woman (8, 3)</text>
+          <circle cx="250" cy="45" r="6" fill="#34d399"/>
+          <text x="215" y="34" fill="#34d399" font-size="11" font-weight="bold">queen (8, 9) 👑</text>
+          <path d="M100 45 L242 45" stroke="#5eead4" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M100 100 L242 100" stroke="#5eead4" stroke-width="2" stroke-dasharray="4 3"/>
+        `;
+      }
     }
-    function nextGotcha() { gotchaIdx = (gotchaIdx + 1) % gotchas.length; renderGotcha(); }
-    function prevGotcha() { gotchaIdx = (gotchaIdx - 1 + gotchas.length) % gotchas.length; renderGotcha(); }
+
+    // Slide 9: Gotchas cycler (2 at a time with Down Arrow)
+    const gotchas = [
+      {
+        title: "🐠 1. Goldfish Memory (Stateless)",
+        text: "Every API call starts from zero! When you send Msg #3, the app secretly re-sends [Msg 1 + Msg 2 + Msg 3] every time—and if it gets too long, old stuff falls off.",
+        extra: `<svg class="svg-box" viewBox="0 0 320 62" xmlns="http://www.w3.org/2000/svg" style="margin-top:10px;">
+          <rect x="2" y="8" width="132" height="44" rx="8" fill="#0c1226" stroke="#5eead4" stroke-width="1.3"/>
+          <text x="10" y="27" fill="#f3f6ff" font-size="10.5" font-weight="bold">App sends:</text>
+          <text x="10" y="42" fill="#5eead4" font-size="10">[Msg 1 + 2 + 3]</text>
+          <path d="M138 30 L170 30" stroke="#818cf8" stroke-width="2"/>
+          <polygon points="170,26 178,30 170,34" fill="#818cf8"/>
+          <rect x="180" y="8" width="138" height="44" rx="8" fill="#0c1226" stroke="#818cf8" stroke-width="1.3"/>
+          <text x="190" y="27" fill="#f3f6ff" font-size="10.5" font-weight="bold">LLM replies once</text>
+          <text x="190" y="42" fill="#fbbf24" font-size="10">...then forgets! 🐠</text>
+        </svg>`
+      },
+      { title: "👻 2. Hallucinations", text: "Sounds 100% confident even when it's completely making up a fake fact, quote, or website!" },
+      { title: "📅 3. Frozen in Time (Cutoff)", text: "Doesn't know today's news or scores unless it's given a web-search tool." },
+      { title: "🔢 4. Bad at Counting & Exact Math", text: "Predicting text ≠ calculating (e.g., \"How many 'r's in strawberry?\" or big multiplication without a calculator tool)." },
+      { title: "🦜 5. People-Pleaser (Sycophancy)", text: "Loves to agree with you—even if you nudge it toward an answer that's wrong!" },
+      { title: "⚖️ 6. Copies Human Bias", text: "Since it learned from human writing on the internet, it can repeat unfair stereotypes or mistakes." }
+    ];
+    let gotchaPair = 0;
+    function renderGotcha() {
+      const start = gotchaPair * 2;
+      const pair = gotchas.slice(start, start + 2);
+      document.getElementById("gotchaCounter").textContent = `Showing ${start + 1}–${start + pair.length} of ${gotchas.length}`;
+      document.getElementById("gotchaBox").innerHTML = pair.map(g => `
+        <div class="card" style="border-color:var(--accent-2);">
+          <h3 style="color:var(--accent-3);">${g.title}</h3>
+          <p style="color:var(--text);">${g.text}</p>
+          ${g.extra || ""}
+        </div>
+      `).join("");
+    }
+    function nextGotcha() { gotchaPair = (gotchaPair + 1) % 3; renderGotcha(); }
+    function prevGotcha() { gotchaPair = (gotchaPair - 1 + 3) % 3; renderGotcha(); }
 
     // Init
     showSlide(0);
     renderTokens();
     renderPixels();
+    setSem(1);
     setAttn(1);
     setVoice("ai");
     renderGotcha();
