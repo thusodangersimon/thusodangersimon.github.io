@@ -662,33 +662,22 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: ACT 2 - STEP 2: NEURONS & LAYERS -->
-    <section class="slide" data-notes="Now that everything is numbers, feed them into neurons! Define a Neuron clearly: one tiny math unit running y = wx + b + a squiggle (ReLU). Watch signals flow through layers of neurons.">
-      <span class="tag">Math • Step 2: Neurons &amp; Layers</span>
-      <h2>Step 2: Neurons &amp; Layers (<code>y = wx + b</code>) 🧠📈</h2>
-      <p class="subtitle"><strong>Definition:</strong> A <strong>neuron</strong> is one tiny math unit (<code>y = wx + b</code> + a squiggle) that takes numbers in and passes a number forward.</p>
+    <!-- SLIDE 8: ACT 2 - STEP 2: NEURONS, LAYERS & ATTENTION -->
+    <section class="slide" data-notes="Define a Neuron (y = wx + b + squiggle), watch signals flow through layers, and then explain Attention: how the network decides WHICH words in a sentence are important right now!">
+      <span class="tag">Math • Step 2: Neurons &amp; Attention</span>
+      <h2>Step 2: Neurons &amp; Attention (What's Important?) 🧠🔦</h2>
+      <p class="subtitle">A <strong>neuron</strong> is one math unit (<code>y = wx + b</code> + squiggle). <strong>Attention</strong> is the spotlight that tells it which words matter most!</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>📐 Inside 1 Neuron (<code>w = 2, b = 1</code>)</h3>
-          <ul style="margin-bottom:10px; font-size:0.95rem;">
-            <li><strong>x</strong>: input number</li>
-            <li><strong>w</strong>: how much it matters (weight)</li>
-            <li><strong>b</strong>: a little nudge (bias)</li>
-          </ul>
-          <div class="pill-row">
+          <h3>🕸️ Neurons in Layers (<code>w=2, b=1</code>)</h3>
+          <div class="pill-row" style="margin-top:4px;">
             <button class="fx-btn selected" id="fxBtn1" onclick="calcFx(1, true)">x = 1</button>
             <button class="fx-btn" id="fxBtn3" onclick="calcFx(3, true)">x = 3</button>
             <button class="fx-btn" id="fxBtn10" onclick="calcFx(10, true)">x = 10</button>
             <span id="fxOutput" style="align-self:center; color:var(--accent); font-weight:700; margin-left:6px;">y = 3</span>
           </div>
-          <p style="margin-top:8px; font-size:0.9rem;">One neuron only draws a straight line. Wire <strong>billions</strong> into layers—and they can learn anything!</p>
-        </div>
-
-        <div class="card">
-          <h3>🕸️ Many Neurons Working Together</h3>
-          <p style="font-size:0.9rem; margin-bottom:6px;">Watch signals auto-cycle from <strong>Inputs</strong> → <strong>Hidden Layers</strong> → <strong>Output</strong>:</p>
-          <svg class="svg-box" viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg" id="nnSvg">
+          <svg class="svg-box" viewBox="0 0 380 175" xmlns="http://www.w3.org/2000/svg" id="nnSvg" style="margin-top:6px;">
             <g stroke="#818cf8" stroke-opacity="0.28" stroke-width="1.3">
               <line x1="45" y1="42" x2="140" y2="25"/><line x1="45" y1="42" x2="140" y2="56"/><line x1="45" y1="42" x2="140" y2="87"/><line x1="45" y1="42" x2="140" y2="118"/><line x1="45" y1="42" x2="140" y2="149"/>
               <line x1="45" y1="87" x2="140" y2="25"/><line x1="45" y1="87" x2="140" y2="56"/><line x1="45" y1="87" x2="140" y2="87"/><line x1="45" y1="87" x2="140" y2="118"/><line x1="45" y1="87" x2="140" y2="149"/>
@@ -728,18 +717,29 @@
             </g>
           </svg>
         </div>
+
+        <div class="card">
+          <h3>🔦 Attention: Which Words Matter Most?</h3>
+          <p>Not every word is equally important! Attention shines a spotlight so the AI knows what <strong>"it"</strong> refers to:</p>
+          <div class="pill-row">
+            <button class="chip selected" id="attnBtn1" onclick="setAttn(1)">...because it was fast</button>
+            <button class="chip" id="attnBtn2" onclick="setAttn(2)">...because it was bouncy</button>
+          </div>
+          <div class="attn-sentence" id="attnSentence"></div>
+          <p id="attnExplain" style="font-size:0.95rem; color:var(--accent); font-weight:600;"></p>
+        </div>
       </div>
     </section>
 
-    <!-- SLIDE 9: ACT 2 - STEP 3: SEMANTICS & ATTENTION -->
-    <section class="slide" data-notes="Explain Semantics: every token has coordinates in meaning space, so you can do math like dog - puppy = adult or king - man + woman = queen! Then toggle Attention to show how context shifts what 'it' refers to.">
-      <span class="tag">Math • Step 3: Meaning &amp; Context</span>
-      <h2>Step 3: Semantics (Word Math) &amp; Attention 🗺️🔦</h2>
-      <p class="subtitle">How does AI know what words <em>mean</em>—and which words belong together?</p>
+    <!-- SLIDE 9: ACT 2 - STEP 3: SEMANTICS & PHILOSOPHY -->
+    <section class="slide" data-notes="Expand on Semantics: every token has coordinates in meaning space, so you can do math like dog - puppy = adult or king - man + woman = queen. Then ask the philosophical question: if AI only knows words by their neighbors on a math map, does it actually UNDERSTAND what those words mean?">
+      <span class="tag">Math &amp; Philosophy • Step 3: Semantics</span>
+      <h2>Step 3: Semantics — Meaning Math &amp; Philosophy 🗺️🤔</h2>
+      <p class="subtitle">AI maps words onto coordinates—which raises a huge philosophical question about <strong>what "meaning" even is</strong>.</p>
 
       <div class="grid-2">
         <div class="card">
-          <h3>🗺️ Semantics: Word Math in Space</h3>
+          <h3>🗺️ Word Math in Space</h3>
           <p>Every token gets <strong>(x, y) coordinates</strong> in meaning space—so you can literally do math with ideas!</p>
           <div class="pill-row">
             <button class="chip selected" id="semBtn1" onclick="setSem(1)">🐶 Dog − Puppy ≈ Adult</button>
@@ -749,14 +749,16 @@
         </div>
 
         <div class="card">
-          <h3>🔦 Attention: The Context Spotlight</h3>
-          <p>Words change meaning based on context. Click to see what <strong>"it"</strong> points to:</p>
-          <div class="pill-row">
-            <button class="chip selected" id="attnBtn1" onclick="setAttn(1)">...because it was fast</button>
-            <button class="chip" id="attnBtn2" onclick="setAttn(2)">...because it was bouncy</button>
+          <h3>🤔 The Philosophy Question</h3>
+          <p><strong>If AI only knows words by their neighbors on a map, does it actually <em>understand</em> them?</strong></p>
+          <ul style="margin-top:10px;">
+            <li><strong>Symbols vs. Experience:</strong> You know what <em>"puppy"</em> or <em>"best friend"</em> means because you've felt warm fur and real loyalty.</li>
+            <li style="margin-top:8px;"><strong>The Map Trap:</strong> An AI knows <code>puppy</code> sits near <code>dog</code> and <code>cute</code>—without ever seeing or feeling a puppy!</li>
+          </ul>
+          <button style="margin-top:12px;" onclick="toggleReveal('phil1')">Big Question for Class</button>
+          <div class="reveal-box" id="phil1">
+            Is knowing how words relate to other words the same as <strong>understanding</strong>? (That leads straight into <em>What Is Intelligence?</em>)
           </div>
-          <div class="attn-sentence" id="attnSentence"></div>
-          <p id="attnExplain" style="font-size:0.9rem; color:var(--accent);"></p>
         </div>
       </div>
     </section>
