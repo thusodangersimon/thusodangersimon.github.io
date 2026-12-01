@@ -838,13 +838,18 @@
           </svg>
         </div>
 
-        <div class="card">
-          <h3>⚠️ 3 Other LLM Gotchas</h3>
-          <ul>
-            <li><strong>Hallucinations:</strong> Because it's predicting likely words, it can sound 100% confident while completely making up facts!</li>
-            <li style="margin-top:8px;"><strong>Knowledge Cutoff:</strong> Without web search, it only knows what existed when it was trained.</li>
-            <li style="margin-top:8px;"><strong>Bad at Exact Math:</strong> Predicting text ≠ calculating (`y = wx + b` is great at vibes, terrible at multiplying 9-digit numbers without a calculator tool).</li>
-          </ul>
+        <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <h3 style="margin-bottom:0;">⚠️ LLM Gotchas</h3>
+              <span id="gotchaCounter" style="font-size:0.85rem; color:var(--muted); font-weight:700;">1 / 6</span>
+            </div>
+            <div id="gotchaBox" style="padding:16px; border-radius:12px; background:var(--bg-card-alt); border:1px solid var(--accent-2); min-height:115px;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; gap:8px;">
+            <span style="font-size:0.82rem; color:var(--muted);">Press <strong>↓</strong> or tap to cycle</span>
+            <button class="primary" onclick="nextGotcha()">↓ Next Gotcha</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1167,6 +1172,8 @@
       if (["TEXTAREA", "INPUT"].includes(document.activeElement.tagName)) return;
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
       if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+      if (e.key === "ArrowDown" && slides[current].querySelector("#gotchaBox")) { e.preventDefault(); nextGotcha(); }
+      if (e.key === "ArrowUp" && slides[current].querySelector("#gotchaBox")) { e.preventDefault(); prevGotcha(); }
       if (e.key.toLowerCase() === "n") toggleNotes();
     });
 
@@ -1410,12 +1417,31 @@
       }
     }, { passive: true });
 
+    // Slide 9: Gotchas cycler (Down Arrow)
+    const gotchas = [
+      { title: "🐠 Goldfish Memory (Stateless)", text: "Every API call starts from zero—the app has to re-send your whole chat every time you hit Enter." },
+      { title: "👻 Hallucinations", text: "Sounds 100% confident even when it's completely making up a fake fact or website!" },
+      { title: "📅 Frozen in Time (Cutoff)", text: "Doesn't know today's news or scores unless it's given a web-search tool." },
+      { title: "🔢 Bad at Counting & Exact Math", text: "Predicting text ≠ calculating (e.g., \"How many 'r's in strawberry?\" or big multiplication without a calculator tool)." },
+      { title: "🦜 People-Pleaser (Sycophancy)", text: "Loves to agree with you—even if you nudge it toward an answer that's wrong!" },
+      { title: "⚖️ Copies Human Bias", text: "Since it learned from human writing on the internet, it can repeat unfair stereotypes or mistakes." }
+    ];
+    let gotchaIdx = 0;
+    function renderGotcha() {
+      const g = gotchas[gotchaIdx];
+      document.getElementById("gotchaCounter").textContent = `${gotchaIdx + 1} / ${gotchas.length}`;
+      document.getElementById("gotchaBox").innerHTML = `<h4 style="color:var(--accent-3); font-size:1.05rem; margin-bottom:6px;">${g.title}</h4><p style="color:var(--text);">${g.text}</p>`;
+    }
+    function nextGotcha() { gotchaIdx = (gotchaIdx + 1) % gotchas.length; renderGotcha(); }
+    function prevGotcha() { gotchaIdx = (gotchaIdx - 1 + gotchas.length) % gotchas.length; renderGotcha(); }
+
     // Init
     showSlide(0);
     renderTokens();
     renderPixels();
     setAttn(1);
     setVoice("ai");
+    renderGotcha();
   </script>
 </body>
 </html>
