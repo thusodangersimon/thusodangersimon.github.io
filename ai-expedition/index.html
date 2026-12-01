@@ -662,10 +662,42 @@
       </div>
     </section>
 
-    <!-- SLIDE 8: ACT 2 - STEP 2: NEURONS, LAYERS & ATTENTION -->
+    <!-- SLIDE 8: ACT 2 - STEP 2: SEMANTICS & PHILOSOPHY -->
+    <section class="slide" data-notes="Expand on Semantics: every token has coordinates in meaning space, so you can do math like dog - puppy = adult or king - man + woman = queen. Then ask the philosophical question: if AI only knows words by their neighbors on a math map, does it actually UNDERSTAND what those words mean?">
+      <span class="tag">Math &amp; Philosophy • Step 2: Semantics</span>
+      <h2>Step 2: Semantics — Meaning Math &amp; Philosophy 🗺️🤔</h2>
+      <p class="subtitle">AI maps words onto coordinates—which raises a huge philosophical question about <strong>what "meaning" even is</strong>.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🗺️ Word Math in Space</h3>
+          <p>Every token gets <strong>(x, y) coordinates</strong> in meaning space—so you can literally do math with ideas!</p>
+          <div class="pill-row">
+            <button class="chip selected" id="semBtn1" onclick="setSem(1)">🐶 Dog − Puppy ≈ Adult</button>
+            <button class="chip" id="semBtn2" onclick="setSem(2)">👑 King − Man + Woman ≈ Queen</button>
+          </div>
+          <svg class="svg-box" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" id="semSvg"></svg>
+        </div>
+
+        <div class="card">
+          <h3>🤔 The Philosophy Question</h3>
+          <p><strong>If AI only knows words by their neighbors on a map, does it actually <em>understand</em> them?</strong></p>
+          <ul style="margin-top:10px;">
+            <li><strong>Symbols vs. Experience:</strong> You know what <em>"puppy"</em> or <em>"best friend"</em> means because you've felt warm fur and real loyalty.</li>
+            <li style="margin-top:8px;"><strong>The Map Trap:</strong> An AI knows <code>puppy</code> sits near <code>dog</code> and <code>cute</code>—without ever seeing or feeling a puppy!</li>
+          </ul>
+          <button style="margin-top:12px;" onclick="toggleReveal('phil1')">Big Question for Class</button>
+          <div class="reveal-box" id="phil1">
+            Is knowing how words relate to other words the same as <strong>understanding</strong>? (That leads straight into <em>What Is Intelligence?</em>)
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: ACT 2 - STEP 3: NEURONS, LAYERS & ATTENTION -->
     <section class="slide" data-notes="Define a Neuron (y = wx + b + squiggle), watch signals flow through layers, and then explain Attention: how the network decides WHICH words in a sentence are important right now!">
-      <span class="tag">Math • Step 2: Neurons &amp; Attention</span>
-      <h2>Step 2: Neurons &amp; Attention (What's Important?) 🧠🔦</h2>
+      <span class="tag">Math • Step 3: Neurons &amp; Attention</span>
+      <h2>Step 3: Neurons &amp; Attention (What's Important?) 🧠🔦</h2>
       <p class="subtitle">A <strong>neuron</strong> is one math unit (<code>y = wx + b</code> + squiggle). <strong>Attention</strong> is the spotlight that tells it which words matter most!</p>
 
       <div class="grid-2">
@@ -727,38 +759,6 @@
           </div>
           <div class="attn-sentence" id="attnSentence"></div>
           <p id="attnExplain" style="font-size:0.95rem; color:var(--accent); font-weight:600;"></p>
-        </div>
-      </div>
-    </section>
-
-    <!-- SLIDE 9: ACT 2 - STEP 3: SEMANTICS & PHILOSOPHY -->
-    <section class="slide" data-notes="Expand on Semantics: every token has coordinates in meaning space, so you can do math like dog - puppy = adult or king - man + woman = queen. Then ask the philosophical question: if AI only knows words by their neighbors on a math map, does it actually UNDERSTAND what those words mean?">
-      <span class="tag">Math &amp; Philosophy • Step 3: Semantics</span>
-      <h2>Step 3: Semantics — Meaning Math &amp; Philosophy 🗺️🤔</h2>
-      <p class="subtitle">AI maps words onto coordinates—which raises a huge philosophical question about <strong>what "meaning" even is</strong>.</p>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>🗺️ Word Math in Space</h3>
-          <p>Every token gets <strong>(x, y) coordinates</strong> in meaning space—so you can literally do math with ideas!</p>
-          <div class="pill-row">
-            <button class="chip selected" id="semBtn1" onclick="setSem(1)">🐶 Dog − Puppy ≈ Adult</button>
-            <button class="chip" id="semBtn2" onclick="setSem(2)">👑 King − Man + Woman ≈ Queen</button>
-          </div>
-          <svg class="svg-box" viewBox="0 0 360 160" xmlns="http://www.w3.org/2000/svg" id="semSvg"></svg>
-        </div>
-
-        <div class="card">
-          <h3>🤔 The Philosophy Question</h3>
-          <p><strong>If AI only knows words by their neighbors on a map, does it actually <em>understand</em> them?</strong></p>
-          <ul style="margin-top:10px;">
-            <li><strong>Symbols vs. Experience:</strong> You know what <em>"puppy"</em> or <em>"best friend"</em> means because you've felt warm fur and real loyalty.</li>
-            <li style="margin-top:8px;"><strong>The Map Trap:</strong> An AI knows <code>puppy</code> sits near <code>dog</code> and <code>cute</code>—without ever seeing or feeling a puppy!</li>
-          </ul>
-          <button style="margin-top:12px;" onclick="toggleReveal('phil1')">Big Question for Class</button>
-          <div class="reveal-box" id="phil1">
-            Is knowing how words relate to other words the same as <strong>understanding</strong>? (That leads straight into <em>What Is Intelligence?</em>)
-          </div>
         </div>
       </div>
     </section>
