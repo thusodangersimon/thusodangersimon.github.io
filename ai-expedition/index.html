@@ -1044,22 +1044,22 @@
     </section>
 
     <!-- SLIDE 18: Q&A -->
-    <section class="slide" data-notes="Open floor! If they are quiet at first, point to one of the 3 starter questions on the screen.">
+    <section class="slide" data-notes="Open floor! Press Down Arrow (↓) to highlight each starter question, including Zindi & Kaggle competitions and the top skills to master for the AI future.">
       <span class="tag">Open Floor</span>
       <h1>Ask Me Anything! 💬</h1>
-      <p class="subtitle">No question is too weird—ask about space, AI, video games, coding, or the future.</p>
+      <p class="subtitle">No question is too weird—ask about space, AI, competitions, or what skills to master next.</p>
       <div class="grid-3">
-        <div class="card">
+        <div class="card qa-card" style="border-color:var(--accent);">
           <h3>🐛 Weirdest AI Bug?</h3>
-          <p>Ask me about the strangest mistake I've ever seen a model make.</p>
+          <p>Ask me about the strangest mistake I've ever seen a model make in the real world.</p>
         </div>
-        <div class="card">
-          <h3>🏆 AI Competitions?</h3>
-          <p>Ask how Kaggle machine learning competitions actually work!</p>
+        <div class="card qa-card">
+          <h3>🏆 AI Competitions (Kaggle &amp; Zindi)?</h3>
+          <p>Ask how <strong>Kaggle</strong> and <strong>Zindi</strong> machine learning competitions work—and how my framework competes on them!</p>
         </div>
-        <div class="card">
-          <h3>🧭 What Should We Learn?</h3>
-          <p>Ask what skills matter most if you want to build with AI in the future.</p>
+        <div class="card qa-card">
+          <h3>🧭 What Skills Should We Master?</h3>
+          <p><strong>4 Future-Proof Skills:</strong> asking sharp questions, math &amp; logic (your <em>weird-detector</em>), testing with the Scientific Method, and your own human voice!</p>
         </div>
       </div>
     </section>
@@ -1093,10 +1093,58 @@
       if (["TEXTAREA", "INPUT"].includes(document.activeElement.tagName)) return;
       if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
       if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
-      if (e.key === "ArrowDown" && slides[current].querySelector("#gotchaBox")) { e.preventDefault(); nextGotcha(); }
-      if (e.key === "ArrowUp" && slides[current].querySelector("#gotchaBox")) { e.preventDefault(); prevGotcha(); }
+      if (e.key === "ArrowDown") { e.preventDefault(); handleDownArrow(1); }
+      if (e.key === "ArrowUp") { e.preventDefault(); handleDownArrow(-1); }
       if (e.key.toLowerCase() === "n") toggleNotes();
     });
+
+    let eraIdx = 0, pixelPresetIdx = 0, attnMode = 1, semMode = 1, snackMode = 0, stylistStep = 0, voiceMode = "ai", qaIdx = 0;
+    function handleDownArrow(dir) {
+      const s = slides[current];
+      if (s.querySelector(".era-btn")) {
+        const btns = s.querySelectorAll(".era-btn");
+        eraIdx = (eraIdx + dir + btns.length) % btns.length;
+        selectEra(eraIdx, btns[eraIdx]);
+      } else if (s.querySelector("#calc1")) {
+        toggleReveal("calc1");
+      } else if (s.querySelector("#pixelGrid")) {
+        pixelPresetIdx = (pixelPresetIdx + 1) % 2;
+        setPixelPreset(pixelPresetIdx === 0 ? "smiley" : "heart");
+      } else if (s.querySelector("#attnBtn1")) {
+        attnMode = attnMode === 1 ? 2 : 1;
+        setAttn(attnMode);
+      } else if (s.querySelector("#auto1")) {
+        toggleReveal("auto1");
+      } else if (s.querySelector("#semBtn1")) {
+        semMode = semMode === 1 ? 2 : 1;
+        setSem(semMode);
+      } else if (s.querySelector("#riddle1")) {
+        toggleReveal("riddle1");
+      } else if (s.querySelector("#gotchaBox")) {
+        if (dir > 0) nextGotcha(); else prevGotcha();
+      } else if (s.querySelector("#vendingOutput")) {
+        snackMode = (snackMode + 1) % 4;
+        if (snackMode === 0) testVending(); else testAIButton();
+      } else if (s.querySelector("#stylistPrompt")) {
+        const chips = s.querySelectorAll(".chip");
+        const tags = ["rainy", "retro", "budget"];
+        if (stylistStep < 3) {
+          if (!chips[stylistStep].classList.contains("selected")) toggleChip(chips[stylistStep], tags[stylistStep]);
+          stylistStep++;
+        } else {
+          chips.forEach((c, i) => { if (c.classList.contains("selected")) toggleChip(c, tags[i]); });
+          stylistStep = 0;
+        }
+        runStylist();
+      } else if (s.querySelector("#voiceBox")) {
+        voiceMode = voiceMode === "ai" ? "human" : "ai";
+        setVoice(voiceMode);
+      } else if (s.querySelector(".qa-card")) {
+        const cards = s.querySelectorAll(".qa-card");
+        qaIdx = (qaIdx + dir + cards.length) % cards.length;
+        cards.forEach((c, i) => c.style.borderColor = i === qaIdx ? "var(--accent)" : "var(--border)");
+      }
+    }
 
     // Slide 3: History of Automation
     const eras = [
