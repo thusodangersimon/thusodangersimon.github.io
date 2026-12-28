@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Caravan: Across Asia — Silk Road Survival</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-era="silk_road">
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">❖</span>
+        <div>
+          <h1>Caravan: Across Asia</h1>
+          <p class="subtitle">From Chang’an to Constantinople</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="era-badge" class="era-badge" hidden>Pax Mongolica · Normal</span>
+        <button id="sound-toggle" type="button" class="btn btn-ghost btn-sm" aria-pressed="true" title="Toggle sound effects">
+          <span aria-hidden="true" id="sound-icon">🔊</span>
+          <span class="sr-only">Sound</span>
+        </button>
+        <button id="restart-btn" type="button" class="btn btn-ghost btn-sm" hidden>New Journey</button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main>
+      <!-- SCREEN 0: WELCOME / START SPLASH SCREEN -->
+      <section id="screen-splash" class="screen screen-active" aria-labelledby="splash-heading">
+        <div class="hero-card">
+          <div class="hero-art" style="height:360px;">
+            <canvas id="splash-canvas" width="900" height="360" aria-label="Animated caravan silhouette crossing Asia at sunset"></canvas>
+            <div class="hero-overlay" style="max-width:680px;">
+              <p class="eyebrow">A Five-Era Silk Road Survival Game</p>
+              <h2 id="splash-heading" style="font-size:clamp(2rem, 4.5vw, 3rem);">Caravan: Across Asia</h2>
+              <p class="hero-desc" style="font-size:1.05rem; margin-bottom:20px;">Journey across 5 historical eras—from Silk Road camels to Post-Modern solar rovers. Hunt, mine, dodge bandits & wolves, repack in Tetris, and battle iconic end bosses.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:12px;">
+                <button id="splash-start-btn" type="button" class="btn btn-primary btn-lg">▶ Start Game</button>
+                <button id="splash-arcade-btn" type="button" class="btn btn-secondary btn-lg">🎮 Minigames</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 1: TITLE & ERA SELECTION -->
+      <section id="screen-title" class="screen" aria-labelledby="title-heading" hidden>
+        <div class="hero-card">
+          <div class="hero-art">
+            <canvas id="title-canvas" width="900" height="240" aria-label="Animated caravan silhouette crossing Asian dunes and mountain peaks at sunset"></canvas>
+            <div class="hero-overlay">
+              <p class="eyebrow">A Silk Road Expedition Game</p>
+              <h2 id="title-heading">Cross 3,800 Miles of History</h2>
+              <p class="hero-desc">Choose your era to set the difficulty. Outlast deserts, mountain passes, raiders, and sickness as you lead your caravan across Asia.</p>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <h3 class="section-label">1. Choose Your Era (Difficulty)</h3>
+            <div id="era-grid" class="era-grid" role="radiogroup" aria-label="Select historical era difficulty">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="setup-section party-setup-section">
+            <div class="section-head-row">
+              <h3 class="section-label">2. Name Your Caravan</h3>
+              <button id="randomize-names-btn" type="button" class="btn btn-ghost btn-sm">Shuffle Names</button>
+            </div>
+            <div class="party-inputs">
+              <label class="field">
+                <span>Leader</span>
+                <input id="name-0" type="text" maxlength="16" value="Lin Mei">
+              </label>
+              <label class="field">
+                <span>Companion 1</span>
+                <input id="name-1" type="text" maxlength="16" value="Buzz Lightyear">
+              </label>
+              <label class="field">
+                <span>Companion 2</span>
+                <input id="name-2" type="text" maxlength="16" value="Sora">
+              </label>
+              <label class="field">
+                <span>Companion 3</span>
+                <input id="name-3" type="text" maxlength="16" value="Jochi">
+              </label>
+              <label class="field">
+                <span>Companion 4</span>
+                <input id="name-4" type="text" maxlength="16" value="Nadia">
+              </label>
+            </div>
+          </div>
+
+          <div class="setup-section">
+            <h3 class="section-label">3. Minigames Arcade (Play Anytime!)</h3>
+            <div class="minigame-lobby-grid">
+              <button id="lobby-hunt-btn" type="button" class="btn btn-secondary">🏹 Archery Hunt</button>
+              <button id="lobby-mine-btn" type="button" class="btn btn-secondary">⛏ Mining Cavern</button>
+              <button id="lobby-wolf-btn" type="button" class="btn btn-secondary">🐺 Wolf Pack Run</button>
+              <button id="lobby-tetris-btn" type="button" class="btn btn-secondary">🧱 Silk Road Tetris</button>
+              <button id="lobby-bandit-btn" type="button" class="btn btn-secondary">👮 Bandit Capture</button>
+              <button id="lobby-zeus-btn" type="button" class="btn btn-secondary">⚡ Boss: Zeus</button>
+              <button id="lobby-cyborg-btn" type="button" class="btn btn-secondary">🤖 Boss: Cyborg</button>
+              <button id="lobby-camel-btn" type="button" class="btn btn-secondary">🐪 Boss: Mutant Camel</button>
+              <button id="lobby-soundwave-btn" type="button" class="btn btn-secondary">📻 Boss: Soundwave</button>
+              <button id="lobby-shockwave-btn" type="button" class="btn btn-secondary">🟣 Boss: Shockwave</button>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <div class="selected-summary" id="era-summary-bar"></div>
+            <button id="to-shop-btn" type="button" class="btn btn-primary btn-lg">Outfit Caravan in Chang’an →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: MAIN TRAVEL GAME -->
+      <section id="screen-travel" class="screen" aria-label="Caravan journey dashboard" hidden>
+        <!-- Top Status Strip -->
+        <div class="hud-strip" role="region" aria-label="Journey status">
+          <div class="hud-stat">
+            <span class="hud-label">Date</span>
+            <strong id="hud-date">Spring, Day 1</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Distance</span>
+            <strong id="hud-miles">0 / 3,800 mi</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Next Stop</span>
+            <strong id="hud-next">Lanzhou (340 mi)</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Weather</span>
+            <strong id="hud-weather">Clear</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Silver</span>
+            <strong id="hud-silver">650 t</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">Morale</span>
+            <strong id="hud-morale">Good</strong>
+          </div>
+        </div>
+
+        <!-- Visual Stage: Full-Width Animation Canvas -->
+        <div class="stage-stack">
+          <div class="canvas-card">
+            <div class="canvas-header">
+              <span id="stage-label" class="stage-pill">Stage 1 / 5</span>
+              <span id="biome-label" class="biome-pill">Loess Highlands</span>
+              <span id="travel-status-pill" class="status-pill">Paused</span>
+            </div>
+            <canvas id="travel-canvas" width="760" height="280" aria-label="Animated scene showing your caravan traveling across Asia"></canvas>
+
+            <!-- Route Map -->
+            <div class="map-strip" aria-label="Silk Road progress map">
+              <svg id="route-map" viewBox="0 0 760 92" role="img" aria-label="Route from Chang'an to Constantinople"></svg>
+            </div>
+          </div>
+
+          <!-- Critical Warning Banner (shown when a traveler is near death) -->
+          <div id="danger-banner" class="danger-banner" role="alert" hidden></div>
+
+          <!-- Upcoming City Stop Banner -->
+          <div id="city-banner" class="city-banner" role="status" hidden></div>
+
+          <!-- Controls Bar immediately under the animation -->
+          <div class="controls-bar">
+            <div class="controls-primary">
+              <button id="btn-travel-toggle" type="button" class="btn btn-primary">▶ Continue Trail</button>
+              <button id="btn-supplies" type="button" class="btn btn-secondary">🎒 Supplies</button>
+              <button id="btn-rest" type="button" class="btn btn-secondary">⛺ Rest (1 Day)</button>
+              <button id="btn-minigames" type="button" class="btn btn-secondary">🎮 Minigames</button>
+              <button id="btn-store" type="button" class="btn btn-secondary">🏪 Store</button>
+              <button id="btn-medicine" type="button" class="btn btn-secondary">🧪 Use Tonic</button>
+              <button id="btn-trade" type="button" class="btn btn-secondary">⚖ Trade</button>
+            </div>
+
+            <div class="controls-tuning">
+              <label class="select-field">
+                <span>Pace</span>
+                <select id="select-pace">
+                  <option value="steady">Steady</option>
+                  <option value="strenuous">Strenuous</option>
+                  <option value="grueling">Grueling</option>
+                </select>
+              </label>
+              <label class="select-field">
+                <span>Rations</span>
+                <select id="select-rations">
+                  <option value="filling">Filling</option>
+                  <option value="meager">Meager</option>
+                  <option value="bare">Bare Bones</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Bottom Caravan Party Stats (5 Full-Name Stats per Person) -->
+          <section class="panel party-bottom-panel" aria-labelledby="party-heading">
+            <div class="log-head">
+              <h2 id="party-heading" class="panel-title">Caravan Party</h2>
+              <span id="party-meta" class="log-hint">Riders: 5 / 5 · Guide: — · Mounts: 3 / 6</span>
+            </div>
+            <ul class="party-list party-list-bottom" id="party-list">
+              <!-- Populated by JS -->
+            </ul>
+          </section>
+        </div>
+
+        <!-- Travel Log -->
+        <section class="panel log-panel" aria-labelledby="log-heading">
+          <div class="log-head">
+            <h2 id="log-heading" class="panel-title">Expedition Journal</h2>
+            <span class="log-hint">Press <kbd>Space</kbd> to travel or pause</span>
+          </div>
+          <ol id="travel-log" class="travel-log" aria-live="polite" aria-atomic="false"></ol>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: OUTFITTING / MARKET SHOP -->
+  <dialog id="dialog-shop" aria-labelledby="shop-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="shop-subtitle">Chang’an Imperial Bazaar</p>
+          <h1 id="shop-title">Outfit Your Caravan</h1>
+        </div>
+        <div class="silver-pill">Silver: <strong id="shop-silver">650</strong> taels</div>
+      </div>
+      <p id="shop-note" class="dialog-note"></p>
+      <div id="shop-items" class="shop-grid"></div>
+      <div class="dialog-actions">
+        <button id="shop-back-btn" type="button" class="btn btn-ghost">← Back</button>
+        <button id="shop-depart-btn" type="button" class="btn btn-primary" autofocus>Depart on Trail →</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: EVENT / DECISION / LANDMARK / CROSSING -->
+  <dialog id="dialog-event" aria-labelledby="event-title">
+    <div class="dialog-inner">
+      <p class="eyebrow" id="event-kicker">Trail Event</p>
+      <h1 id="event-title">Event Title</h1>
+      <div id="event-art" class="event-art" aria-hidden="true"></div>
+      <p id="event-body" class="event-body"></p>
+      <div id="event-choices" class="event-choices"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: HUNTING / FORAGING MINI-GAME -->
+  <dialog id="dialog-hunt" aria-labelledby="hunt-title">
+    <div class="dialog-inner hunt-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Steppe Foraging</p>
+          <h1 id="hunt-title">Archery Hunt</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Arrows: <strong id="hunt-arrows">12</strong></span>
+          <span>Time: <strong id="hunt-time">20s</strong></span>
+          <span>Food Gained: <strong id="hunt-food">0 kg</strong></span>
+          <span>Pelts: <strong id="hunt-pelts">0</strong></span>
+        </div>
+      </div>
+      <p class="hunt-tip">Click or tap moving game (gazelles, hares, pheasants) to loose an arrow. Faster targets yield more provisions!</p>
+      <canvas id="hunt-canvas" width="920" height="440" aria-label="Archery hunting canvas — click animals to shoot"></canvas>
+      <div class="dialog-actions">
+        <button id="hunt-done-btn" type="button" class="btn btn-primary">Finish Hunt</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: IN-GAME MINIGAMES MENU (hides buttons from main bar, still playable anytime) -->
+  <dialog id="dialog-minigames" aria-labelledby="minigames-menu-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Caravan Activities</p>
+          <h1 id="minigames-menu-title">Minigames</h1>
+        </div>
+      </div>
+      <div class="minigame-lobby-grid">
+        <button id="btn-hunt" type="button" class="btn btn-secondary">🏹 Forage / Hunt</button>
+        <button id="btn-mine" type="button" class="btn btn-secondary">⛏ Mine</button>
+        <button id="btn-wolf" type="button" class="btn btn-secondary">🐺 Wolf Pack Run</button>
+        <button id="btn-tetris" type="button" class="btn btn-secondary">🧱 Silk Road Tetris</button>
+        <button id="btn-bandit" type="button" class="btn btn-secondary">👮 Bandit Capture</button>
+        <button id="btn-boss" type="button" class="btn btn-secondary">⚡ Boss: Zeus</button>
+        <button id="btn-cyborg" type="button" class="btn btn-secondary" hidden>🤖 Boss: Cyborg</button>
+        <button id="btn-camel-boss" type="button" class="btn btn-secondary">🐪 Boss: Mutant Camel</button>
+        <button id="btn-soundwave" type="button" class="btn btn-secondary">📻 Boss: Soundwave</button>
+        <button id="btn-shockwave" type="button" class="btn btn-secondary">🟣 Boss: Shockwave</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="minigames-close-btn" type="button" class="btn btn-primary" autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: SUPPLIES MENU -->
+  <dialog id="dialog-supplies" aria-labelledby="supplies-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Caravan Inventory</p>
+          <h1 id="supplies-title">Supplies</h1>
+        </div>
+        <div class="silver-pill">Funds: <strong id="supplies-funds">0</strong></div>
+      </div>
+      <p id="supplies-load" class="dialog-note" style="font-weight:700;"></p>
+      <ul class="supply-list supply-list-modal" id="supply-list"></ul>
+      <div class="dialog-actions">
+        <button id="supplies-tetris-btn" type="button" class="btn btn-secondary" hidden>🧱 Play Tetris to Save Items</button>
+        <button id="supplies-close-btn" type="button" class="btn btn-primary" autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: MINING MINI-GAME -->
+  <dialog id="dialog-mine" aria-labelledby="mine-title">
+    <div class="dialog-inner hunt-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Subterranean Excavation</p>
+          <h1 id="mine-title">Mining Mini-Game</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Swings: <strong id="mine-swings">12</strong></span>
+          <span>Time: <strong id="mine-time">25s</strong></span>
+          <span>Haul: <strong id="mine-haul">0</strong></span>
+          <span>Parts: <strong id="mine-parts">0</strong></span>
+        </div>
+      </div>
+      <p class="hunt-tip" id="mine-tip">Tap or click rock tiles to swing your pickaxe! Uncover glittering ore veins, gems, and spare parts—watch out for loose rockfalls.</p>
+      <canvas id="mine-canvas" width="920" height="440" aria-label="Mining mini-game canvas — click rocks to dig for ore"></canvas>
+      <div class="dialog-actions">
+        <button id="mine-done-btn" type="button" class="btn btn-primary">Finish Mining</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: WOLF PACK RUN MINI-GAME -->
+  <dialog id="dialog-wolf" aria-labelledby="wolf-title">
+    <div class="dialog-inner hunt-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Steppe Race Mini-Game</p>
+          <h1 id="wolf-title">Wolf Pack Run</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Place: <strong id="wolf-place">1st</strong></span>
+          <span>Progress: <strong id="wolf-dist">0%</strong></span>
+          <span>Meat: <strong id="wolf-meat">0 kg</strong></span>
+        </div>
+      </div>
+      <p class="hunt-tip">Tap/click the screen (or press <kbd>Space</kbd>) to jump over rocks & logs and outrun the rival wolf pack to the finish line!</p>
+      <canvas id="wolf-canvas" width="920" height="440" aria-label="Wolf Pack Run racing mini-game canvas — tap to jump"></canvas>
+      <div class="dialog-actions">
+        <button id="wolf-done-btn" type="button" class="btn btn-primary">Finish Race</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: TETRIS MINI-GAME -->
+  <dialog id="dialog-tetris" aria-labelledby="tetris-title">
+    <div class="dialog-inner tetris-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Caravan Arcade</p>
+          <h1 id="tetris-title">Silk Road Tetris</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Score: <strong id="tetris-score">0</strong></span>
+          <span>Lines: <strong id="tetris-lines">0</strong></span>
+          <span>Level: <strong id="tetris-level">1</strong></span>
+        </div>
+      </div>
+      <div class="tetris-wrap">
+        <canvas id="tetris-canvas" width="260" height="520" aria-label="Tetris game canvas"></canvas>
+      </div>
+      <div class="tetris-controls">
+        <button id="t-left" type="button" class="btn btn-secondary">◀</button>
+        <button id="t-rotate" type="button" class="btn btn-secondary">↻</button>
+        <button id="t-right" type="button" class="btn btn-secondary">▶</button>
+        <button id="t-down" type="button" class="btn btn-secondary">▼</button>
+        <button id="t-drop" type="button" class="btn btn-primary">Drop</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="tetris-restart-btn" type="button" class="btn btn-ghost">Restart</button>
+        <button id="tetris-done-btn" type="button" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: BANDIT CAPTURE MINI-GAME -->
+  <dialog id="dialog-bandit" aria-labelledby="bandit-title">
+    <div class="dialog-inner hunt-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">House Chase Mini-Game</p>
+          <h1 id="bandit-title">Bandit Capture</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Time: <strong id="bandit-time">25s</strong></span>
+          <span>Status: <strong id="bandit-status">Chasing!</strong></span>
+        </div>
+      </div>
+      <p class="hunt-tip">Play as the police officer (👮) and catch the bandit (🦹) inside the house! Tap inside the house, use the D-pad, or press <kbd>WASD</kbd> / arrow keys.</p>
+      <canvas id="bandit-canvas" width="920" height="440" aria-label="House chase mini-game — catch the bandit"></canvas>
+      <div class="bandit-dpad">
+        <button id="b-up" type="button" class="btn btn-secondary">▲</button>
+        <div class="bandit-dpad-mid">
+          <button id="b-left" type="button" class="btn btn-secondary">◀</button>
+          <button id="b-down" type="button" class="btn btn-secondary">▼</button>
+          <button id="b-right" type="button" class="btn btn-secondary">▶</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="bandit-done-btn" type="button" class="btn btn-primary">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: BOSS BATTLE ARENA -->
+  <dialog id="dialog-boss" aria-labelledby="boss-title">
+    <div class="dialog-inner hunt-dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow" id="boss-kicker">Epic Boss Battle</p>
+          <h1 id="boss-title">Zeus, God of Thunder</h1>
+        </div>
+        <div class="hunt-stats">
+          <span>Boss HP: <strong id="boss-hp">100</strong></span>
+          <span>Your HP: <strong id="boss-player-hp">100</strong></span>
+        </div>
+      </div>
+      <p class="hunt-tip">Dodge falling lightning bolts & attacks (tap left/right, buttons, or <kbd>A</kbd>/<kbd>D</kbd>), and tap <strong>⚡ Strike Boss</strong> (or <kbd>Space</kbd>) to attack!</p>
+      <canvas id="boss-canvas" width="920" height="440" aria-label="Boss battle arena canvas"></canvas>
+      <div class="tetris-controls" style="margin-top:10px;">
+        <button id="boss-left" type="button" class="btn btn-secondary">◀ Move Left</button>
+        <button id="boss-strike" type="button" class="btn btn-primary">⚡ Strike Boss</button>
+        <button id="boss-right" type="button" class="btn btn-secondary">Move Right ▶</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="boss-done-btn" type="button" class="btn btn-ghost">Retreat / Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: TRAVELER DETAILS -->
+  <dialog id="dialog-person" aria-labelledby="person-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div class="person-modal-head">
+          <div id="person-portrait" class="portrait-box portrait-lg"></div>
+          <div>
+            <p class="eyebrow" id="person-role">Profession</p>
+            <h1 id="person-title">Traveler</h1>
+          </div>
+        </div>
+        <span id="person-status-badge" class="cond-badge cond-good">Healthy</span>
+      </div>
+      <p id="person-illness" class="dialog-note"></p>
+      <div id="person-stats" class="person-stats-list"></div>
+      <div class="dialog-actions">
+        <button id="person-guide-btn" type="button" class="btn btn-secondary">🧭 Set as Guide</button>
+        <button id="person-heal-btn" type="button" class="btn btn-secondary">🧪 Give Tonic</button>
+        <button id="person-close-btn" type="button" class="btn btn-primary" autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: ENDGAME SUMMARY, STORY CUTSCENE & CREDITS -->
+  <dialog id="dialog-end" aria-labelledby="end-title">
+    <div class="dialog-inner end-dialog">
+      <p class="eyebrow" id="end-kicker">Journey Complete</p>
+      <h1 id="end-title">Welcome to Constantinople!</h1>
+      <canvas id="end-canvas" width="640" height="200" aria-label="Animated end-of-story cutscene"></canvas>
+      <p id="end-summary" class="event-body" style="margin-top:12px;"></p>
+      <div id="end-roster" class="end-roster"></div>
+      <div id="end-scorecard" class="scorecard"></div>
+      <div class="end-credits">
+        <h3>Credits</h3>
+        <p><strong>Created &amp; Directed by:</strong> You (Lead Designer &amp; Playtester)</p>
+        <p><strong>Built &amp; Engineered by:</strong> Antigravity (Google DeepMind)</p>
+        <p><strong>Music &amp; Effects:</strong> Procedural Web Audio &amp; HTML5 Canvas</p>
+        <p><strong>Hosted on:</strong> AWS Lambda</p>
+      </div>
+      <div class="dialog-actions">
+        <button id="end-replay-btn" type="button" class="btn btn-primary" autofocus>Play Again</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="game.js"></script>
+</body>
+</html>
