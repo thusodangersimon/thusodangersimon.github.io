@@ -611,6 +611,70 @@ input:focus-visible {
   color: var(--accent);
 }
 
+.stage-nodes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #f4ebd8;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.stage-node {
+  flex: 1;
+  min-width: 58px;
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: #fffcf5;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.stage-node.done {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stage-node.current {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffaf0;
+}
+
+.arcade-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.debug-section {
+  margin-bottom: 14px;
+}
+
+.debug-label {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.debug-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+
 .stage-pill {
   padding: 2px 9px;
   border-radius: 999px;

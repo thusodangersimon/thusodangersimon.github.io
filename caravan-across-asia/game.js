@@ -218,7 +218,8 @@
       s.medicine +
       Math.ceil(s.arrows / 10) +
       s.silk +
-      (s.pelts || 0)
+      (s.pelts || 0) +
+      (s.traps || 0)
     );
   }
 
@@ -232,7 +233,8 @@
       s.medicine * 3 +
       s.arrows * 0.25 +
       s.silk * 22 +
-      (s.pelts || 0) * 4
+      (s.pelts || 0) * 4 +
+      (s.traps || 0) * 3
     );
   }
 
@@ -243,6 +245,32 @@
 
   function isOverweight() {
     return getCargoWeight() > getCargoCapacity();
+  }
+
+  function getStageNodeTarget(nodeNum) {
+    const stages = ERA_STAGES[(state && state.era ? state.era.id : 'silk_road')] || ERA_STAGES.silk_road;
+    const cur = getCurrentStage();
+    const sStart = Math.round(cur.startMile * getScale());
+    const nextIdx = stages.findIndex(s => s.num === cur.num) + 1;
+    const sEnd = nextIdx < stages.length ? Math.round(stages[nextIdx].startMile * getScale()) : getTotalMiles();
+    const count = (state && state.stageNodeCount) || 4;
+    return Math.round(sStart + ((sEnd - sStart) * nodeNum) / (count + 1));
+  }
+
+  function renderStageNodes() {
+    const el = $('#stage-nodes');
+    if (!el || !state) return;
+    const count = state.stageNodeCount || 4;
+    const done = state.stageNodesDone || 0;
+    const pathLabel = state.stagePath === 'high' ? 'High Pass' : state.stagePath === 'oasis' ? 'Oasis Trail' : state.stagePath === 'trade' ? 'Trade Road' : 'Main Path';
+    const items = [];
+    for (let i = 1; i <= count; i++) {
+      const cls = i <= done ? 'done' : i === done + 1 ? 'current' : '';
+      const txt = i <= done ? `✓ Event ${i}` : i === done + 1 ? `▸ Event ${i}` : `Event ${i}`;
+      items.push(`<span class="stage-node ${cls}">${txt}</span>`);
+    }
+    items.unshift(`<span class="stage-node done">${pathLabel}</span>`);
+    el.innerHTML = items.join('');
   }
 
   function getCurrentStage() {
@@ -278,6 +306,7 @@
     { key: 'medicine',  label: 'Herbal Tonics',unit: 'vial', step: 1,  basePrice: 32, desc: 'Cures fever, dysentery, frostbite, and mountain sickness.' },
     { key: 'arrows',    label: 'Arrows',       unit: 'arr',  step: 10, basePrice: 10, desc: 'Used in the archery mini-game to forage meat.' },
     { key: 'silk',      label: 'Trade Silk',   unit: 'bolt', step: 1,  basePrice: 65, desc: 'Buy cheap east, sell higher west for silver & bonus score!', sellable: true },
+    { key: 'traps',     label: 'Rope / Traps', unit: 'trap', step: 1,  basePrice: 30, desc: 'Drop during Bandit Capture to freeze the bandit so you can catch them!', sellable: true },
     { key: 'pelts',     label: 'Animal Pelts', unit: 'pelt', step: 1,  basePrice: 38, desc: 'Earned from hunting (1 pelt per animal killed). Sell at the Store!', sellable: true, sellOnly: true }
   ];
 
@@ -288,7 +317,7 @@
   ];
 
   const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
-  const AILMENTS = ['Desert Fever', 'Dysentery', 'Mountain Sickness', 'Frostbite', 'Scorpion Sting', 'Sprained Ankle'];
+  const AILMENTS = ['Desert Fever', 'Dysentery', 'Mountain Sickness', 'Frostbite', 'Scorpion Sting', 'Sprained Ankle', 'Gunshot Wound', 'Wolf Bite'];
 
   // ---------------- STATE ----------------
   let state = null;
@@ -326,6 +355,7 @@
   const dialogMinigames = $('#dialog-minigames');
   const dialogSupplies = $('#dialog-supplies');
   const dialogPerson = $('#dialog-person');
+  const dialogDebug = $('#dialog-debug');
   const dialogEnd = $('#dialog-end');
 
   // ---------------- AUDIO (Web Audio API Foley) ----------------
@@ -547,6 +577,7 @@
         medicine: 2,
         arrows: 20,
         silk: 1,
+        traps: 1,
         pelts: 0
       },
       party: names.map((name, idx) => ({
@@ -579,6 +610,11 @@
     eraBadge.textContent = `${era.name} · ${era.diffLabel}`;
     eraBadge.hidden = false;
     restartBtn.hidden = false;
+    if ($('#btn-debug')) $('#btn-debug').hidden = false;
+    state.stageNodeCount = rand(3, 5);
+    state.stageNodesDone = 0;
+    state.stagePath = 'balanced';
+    state.nextNodeMile = getStageNodeTarget(1);
     addLog(`Caravan assembled in Chang’an (${era.year}). Destination: Constantinople.`, 'milestone');
     if (state.party.some(p => p.name.toLowerCase().includes('buzz'))) {
       addLog('Buzz Lightyear radios in: "To infinity… and Constantinople!"', 'good');
@@ -661,6 +697,7 @@
     const stage = getCurrentStage();
     const stageEl = $('#stage-label');
     if (stageEl) stageEl.textContent = `Stage ${stage.num} / 5 · ${stage.name}`;
+    renderStageNodes();
 
     const pill = $('#travel-status-pill');
     pill.textContent = state.traveling ? 'Traveling' : 'Paused';
@@ -694,6 +731,7 @@
       { label: `🧪 ${e.medName}`,      val: `${s.medicine} / ${MAX_TONICS}`, low: false },
       { label: `🏹 ${e.arrowsName}`,   val: `${s.arrows}`, low: s.arrows <= 3 },
       { label: `🧵 ${e.cargoName}`,    val: `${s.silk}`, low: false },
+      { label: '🪤 Rope / Traps',      val: `${s.traps || 0}`, low: false },
       { label: '🧥 Animal Pelts',      val: `${s.pelts || 0}`, low: false }
     ];
     $('#supply-list').innerHTML = supplyData.map(item =>
@@ -1688,21 +1726,25 @@
     else startTravel();
   });
 
-  $('#btn-store').addEventListener('click', () => {
-    if (!state || state.ended) return;
-    stopTravel();
-    sfxClick();
-    openShopModal(state.lastStopVisited || 0, false);
-  });
+  if ($('#btn-store')) {
+    $('#btn-store').addEventListener('click', () => {
+      if (!state || state.ended) return;
+      stopTravel();
+      sfxClick();
+      openShopModal(state.lastStopVisited || 0, false);
+    });
+  }
 
-  $('#btn-minigames').addEventListener('click', () => {
-    if (!state) return;
-    stopTravel();
-    sfxClick();
-    const cyborgBtn = $('#btn-cyborg');
-    if (cyborgBtn) cyborgBtn.hidden = state.era.id !== 'post_modern';
-    if (!dialogMinigames.open) dialogMinigames.showModal();
-  });
+  if ($('#btn-minigames')) {
+    $('#btn-minigames').addEventListener('click', () => {
+      if (!state) return;
+      stopTravel();
+      sfxClick();
+      const cyborgBtn = $('#btn-cyborg');
+      if (cyborgBtn) cyborgBtn.hidden = state.era.id !== 'post_modern';
+      if (!dialogMinigames.open) dialogMinigames.showModal();
+    });
+  }
 
   $('#minigames-close-btn').addEventListener('click', () => {
     sfxClick();
@@ -2139,28 +2181,63 @@
       }
     }
 
-    // Check Stage Transition (5 stages per era!)
+    // Check Stage Transition (5 stages per era — with branching path fork choice!)
     const newStage = getCurrentStage();
     if (newStage.num > (state.currentStageNum || 1) && state.miles < getTotalMiles()) {
       state.currentStageNum = newStage.num;
+      state.stageNodeCount = rand(3, 5);
+      state.stageNodesDone = 0;
+      state.nextNodeMile = getStageNodeTarget(1);
       state.morale = clamp(state.morale + 5, 0, 100);
-      addLog(`Entered Stage ${newStage.num} of 5: ${newStage.name}!`, 'milestone');
+      addLog(`Entered Stage ${newStage.num} of 5: ${newStage.name} (${state.stageNodeCount} path events ahead)!`, 'milestone');
       sfxGood();
+      const bossChoice = newStage.num === 5
+        ? [{
+            label: `⚡ Fight Stage Boss: ${(ERA_BOSSES[state.era.id] || ERA_BOSSES.zeus).name}!`,
+            action: () => openBossBattle(state.era.id)
+          }]
+        : [];
       showEventDialog({
         kicker: `${state.era.name} · Stage ${newStage.num} of 5`,
-        title: newStage.name,
+        title: `Choose Your Path: ${newStage.name}`,
         art: state.era.id === 'post_modern' ? '🛰️' : state.era.id === 'modern' ? '🚛' : state.era.id === 'pre_modern' ? '📜' : state.era.id === 'crusade' ? '🏰' : '🐪',
-        body: newStage.desc,
-        choices: newStage.num === 5
-          ? [
-              {
-                label: `⚡ Fight Boss: ${(ERA_BOSSES[state.era.id] || ERA_BOSSES.zeus).name}!`,
-                action: () => openBossBattle(state.era.id)
-              },
-              { label: `Skip boss & enter ${newStage.name}` }
-            ]
-          : [{ label: `Enter ${newStage.name} →` }]
+        body: `${newStage.desc} Pick your route through the next ${state.stageNodeCount} events:`,
+        choices: [
+          ...bossChoice,
+          {
+            label: '⛰ High Pass — More Mining & Ore (Colder, scarcer water)',
+            action: () => {
+              state.stagePath = 'high';
+              addLog(`Took the High Pass through ${newStage.name}: watch for mining outcrops!`, 'good');
+            }
+          },
+          {
+            label: '🌴 Oasis Trail — More Hunting, Water & Stores (Safer)',
+            action: () => {
+              state.stagePath = 'oasis';
+              state.supplies.water += 15;
+              addLog(`Took the Oasis Trail through ${newStage.name} (+15 L water found at start).`, 'good');
+            }
+          },
+          {
+            label: '⚖ Trade Highway — More Merchants & Funds (Higher bandit risk)',
+            action: () => {
+              state.stagePath = 'trade';
+              addLog(`Took the Trade Highway through ${newStage.name}: rich traders & bandits ahead!`, 'warn');
+            }
+          }
+        ]
       });
+      renderHUD();
+      renderMap();
+      return;
+    }
+
+    // Trigger 3-5 structured stage events with choices gating Store & Minigames!
+    if (state.stageNodesDone < (state.stageNodeCount || 4) && state.miles >= (state.nextNodeMile || 99999)) {
+      state.stageNodesDone += 1;
+      state.nextNodeMile = getStageNodeTarget(state.stageNodesDone + 1);
+      triggerStagePathEvent(seg.stop.biome);
       renderHUD();
       renderMap();
       return;
@@ -2223,6 +2300,74 @@
       else if (roll < 0.35) state.weather = 'Overcast';
       else state.weather = 'Clear';
     }
+  }
+
+  function triggerStagePathEvent(biome) {
+    const pathType = state.stagePath || 'oasis';
+    const roll = Math.random();
+    const n = state.stageNodesDone;
+    const total = state.stageNodeCount || 4;
+    const kicker = `Stage ${state.currentStageNum || 1} · Event ${n} of ${total}`;
+
+    // Build path-weighted choices so Mining, Hunting, Store, Bandit Capture & Wolf Run unlock through events!
+    if (pathType === 'high' && roll < 0.48) {
+      showEventDialog({
+        kicker,
+        title: 'Rocky Ridge & Ore Vein',
+        art: '⛏️',
+        body: 'High above the pass, mineral veins glisten in a canyon wall while wild game grazes below.',
+        choices: [
+          { label: '⛏ Mine the canyon vein (Mining Mini-Game)', action: () => openMineGame() },
+          { label: '🏹 Hunt the mountain ridge (Hunting Mini-Game)', action: () => openHuntGame() },
+          { label: 'Press onward (+35 miles)', action: () => { state.miles = Math.min(getTotalMiles(), state.miles + 35); addLog('Skipped the ridge and pushed +35 miles ahead.', 'good'); } }
+        ]
+      });
+      return;
+    }
+    if (pathType === 'trade' && roll < 0.45) {
+      showEventDialog({
+        kicker,
+        title: 'Busy Crossroads Outpost',
+        art: '🏪',
+        body: 'A bustling roadside trading post awaits—though armed bandits have been spotted nearby!',
+        choices: [
+          { label: '🏪 Enter the Outpost Store (Buy / Sell Pelts & Traps)', action: () => openShopModal(state.lastStopVisited || 0, false) },
+          { label: '👮 Chase nearby bandits (Bandit Capture Mini-Game)', action: () => openBanditGame() },
+          { label: '🧱 Repack cargo in Tetris (+45 kg space)', action: () => openTetrisGame(true) }
+        ]
+      });
+      return;
+    }
+    if (roll < 0.34) {
+      showEventDialog({
+        kicker,
+        title: 'Game-Rich Valley',
+        art: '🦌',
+        body: 'Fresh tracks cross the clearing ahead, with a rocky outcrop and a distant trading tent nearby.',
+        choices: [
+          { label: '🏹 Hunt for meat & pelts (Oregon Trail Hunting)', action: () => openHuntGame() },
+          { label: '🏪 Visit the wandering trader (Store)', action: () => openShopModal(state.lastStopVisited || 0, false) },
+          { label: 'Gather wild herbs & water (+20 L water)', action: () => { state.supplies.water += 20; addLog('Gathered +20 L fresh water from a valley stream.', 'good'); } }
+        ]
+      });
+      return;
+    }
+    if (roll < 0.62) {
+      showEventDialog({
+        kicker,
+        title: 'Wandering Camp & Quarry',
+        art: '🧭',
+        body: 'Your scout spots a quiet mining shaft, a howling wolf pack ridge, and a shortcut across the flats.',
+        choices: [
+          { label: '⛏ Dig the quarry (Mining Mini-Game)', action: () => openMineGame() },
+          { label: '🐺 Race past the wolf pack (Wolf Pack Run)', action: () => openWolfGame() },
+          { label: 'Rest lightly by the trail (+10 Stamina, +10 Sleep)', action: () => { livingParty().forEach(m => { m.stamina = clamp((m.stamina ?? 100) + 10, 0, 100); m.sleep = clamp((m.sleep ?? 100) + 10, 0, 100); }); addLog('Took a short breather (+10 Stamina & Sleep).', 'good'); } }
+        ]
+      });
+      return;
+    }
+    // Otherwise trigger a rich dynamic hazard/opportunity event
+    triggerRandomEvent(biome);
   }
 
   // ---------------- LANDMARKS & CROSSINGS ----------------
@@ -3179,22 +3324,83 @@
     openHuntGame();
   });
 
+  const huntKeys = new Set();
+  const HUNT_CARRY_LIMIT = 100;
+
+  function fireHuntShot() {
+    if (!huntState || !huntState.active || huntState.arrowsLeft <= 0 || huntState.fireCd > 0) return;
+    huntState.fireCd = 0.22;
+    huntState.arrowsLeft -= 1;
+    $('#hunt-arrows').textContent = huntState.arrowsLeft;
+    sfxArrow();
+    const ang = huntState.aimAngle;
+    huntState.bullets.push({
+      x: huntState.hx + Math.cos(ang) * 20,
+      y: huntState.hy + Math.sin(ang) * 20,
+      vx: Math.cos(ang) * 600,
+      vy: Math.sin(ang) * 600,
+      life: 1.1
+    });
+  }
+
+  function bindHuntDpad(id, keyCode) {
+    const el = $(id);
+    if (!el) return;
+    const down = (e) => { e.preventDefault(); huntKeys.add(keyCode); };
+    const up = () => huntKeys.delete(keyCode);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointerleave', up);
+    el.addEventListener('pointercancel', up);
+  }
+  bindHuntDpad('#h-up', 'ArrowUp');
+  bindHuntDpad('#h-down', 'ArrowDown');
+  bindHuntDpad('#h-left', 'ArrowLeft');
+  bindHuntDpad('#h-right', 'ArrowRight');
+  if ($('#h-fire')) $('#h-fire').addEventListener('pointerdown', (e) => { e.preventDefault(); fireHuntShot(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (!dialogHunt.open || !huntState || !huntState.active) return;
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
+      e.preventDefault();
+      huntKeys.add(e.code);
+    } else if (e.code === 'Space') {
+      e.preventDefault();
+      fireHuntShot();
+    }
+  });
+  document.addEventListener('keyup', (e) => huntKeys.delete(e.code));
+
   function openHuntGame() {
-    const startArrows = state ? Math.min(12, state.supplies.arrows) : 12;
+    const startArrows = state ? Math.min(18, state.supplies.arrows) : 18;
+    const trees = [
+      { x: 180, y: 120, e: '🌲', r: 24 },
+      { x: 740, y: 130, e: '🌲', r: 24 },
+      { x: 470, y: 95,  e: '🪨', r: 22 },
+      { x: 240, y: 340, e: '🌿', r: 18 },
+      { x: 690, y: 350, e: '🌲', r: 24 }
+    ];
     huntState = {
       arrowsLeft: startArrows,
-      timeLeft: 20,
+      timeLeft: 30,
       foodGained: 0,
       kills: 0,
+      hx: 460,
+      hy: 240,
+      aimAngle: 0, // radians, facing right initially
+      fireCd: 0,
+      trees,
       targets: [],
+      bullets: [],
       popups: [],
       lastTime: performance.now(),
-      spawnTimer: 0,
+      spawnTimer: 0.3,
       active: true
     };
+    huntKeys.clear();
     $('#hunt-arrows').textContent = huntState.arrowsLeft;
-    $('#hunt-time').textContent = `${huntState.timeLeft}s`;
-    $('#hunt-food').textContent = `0 kg`;
+    $('#hunt-time').textContent = '30s';
+    $('#hunt-food').textContent = '0 / 100 kg';
     const hpEl = $('#hunt-pelts'); if (hpEl) hpEl.textContent = '0';
 
     if (!dialogHunt.open) dialogHunt.showModal();
@@ -3205,18 +3411,22 @@
   function endHuntGame() {
     if (!huntState || !huntState.active) return;
     huntState.active = false;
+    huntKeys.clear();
     if (rafHunt) cancelAnimationFrame(rafHunt);
     if (state) {
-      const used = Math.min(12, state.supplies.arrows) - huntState.arrowsLeft;
+      const startAmmo = Math.min(18, state.supplies.arrows);
+      const used = Math.max(0, startAmmo - huntState.arrowsLeft);
+      const hauled = Math.min(HUNT_CARRY_LIMIT, huntState.foodGained);
+      const wasted = Math.max(0, huntState.foodGained - hauled);
       state.supplies.arrows = Math.max(0, state.supplies.arrows - used);
-      state.supplies.food += huntState.foodGained;
+      state.supplies.food += hauled;
       state.supplies.pelts = (state.supplies.pelts || 0) + huntState.kills;
-      state.stats.foodHunted += huntState.foodGained;
-      if (huntState.foodGained > 0) {
-        addLog(`Returned from foraging with +${huntState.foodGained} kg meat and +${huntState.kills} pelt${huntState.kills === 1 ? '' : 's'}!`, 'good');
+      state.stats.foodHunted += hauled;
+      if (hauled > 0) {
+        addLog(`🏹 Hunt complete: carried back +${hauled} kg meat & +${huntState.kills} pelt${huntState.kills === 1 ? '' : 's'}${wasted > 0 ? ` (${wasted} kg left behind—over 100 kg carry limit)` : ''}!`, 'good');
         sfxGood();
       } else {
-        addLog('Foraging expedition came back empty-handed.', 'warn');
+        addLog('🏹 Hunting trip returned empty-handed.', 'warn');
       }
       renderHUD();
     }
@@ -3228,114 +3438,132 @@
     if (huntState && huntState.active) endHuntGame();
   });
 
+  // Tap on canvas aims toward tap and fires!
   $('#hunt-canvas').addEventListener('pointerdown', (e) => {
-    if (!huntState || !huntState.active || huntState.arrowsLeft <= 0) return;
+    if (!huntState || !huntState.active) return;
     const canvas = $('#hunt-canvas');
     const rect = canvas.getBoundingClientRect();
     const x = (e.clientX - rect.left) * (canvas.width / rect.width);
     const y = (e.clientY - rect.top) * (canvas.height / rect.height);
-
-    huntState.arrowsLeft -= 1;
-    $('#hunt-arrows').textContent = huntState.arrowsLeft;
-    sfxArrow();
-
-    let hit = false;
-    for (let i = huntState.targets.length - 1; i >= 0; i--) {
-      const t = huntState.targets[i];
-      const dx = x - t.x;
-      const dy = y - t.y;
-      if (Math.hypot(dx, dy) <= t.r + 10) {
-        huntState.foodGained += t.meat;
-        huntState.kills += 1;
-        huntState.popups.push({ x: t.x, y: t.y, text: `+${t.meat} kg · +1 pelt`, life: 0.9 });
-        huntState.targets.splice(i, 1);
-        $('#hunt-food').textContent = `${huntState.foodGained} kg`;
-        const hpEl = $('#hunt-pelts'); if (hpEl) hpEl.textContent = huntState.kills;
-        sfxHit();
-        hit = true;
-        break;
-      }
-    }
-    if (!hit) {
-      huntState.popups.push({ x, y, text: 'miss', life: 0.5 });
-    }
-    if (huntState.arrowsLeft <= 0) {
-      setTimeout(endHuntGame, 420);
-    }
+    huntState.aimAngle = Math.atan2(y - huntState.hy, x - huntState.hx);
+    fireHuntShot();
   });
 
   function huntLoop(now) {
     if (!huntState || !huntState.active) return;
     const dt = Math.min(0.05, (now - huntState.lastTime) / 1000);
     huntState.lastTime = now;
-
+    huntState.fireCd = Math.max(0, huntState.fireCd - dt);
     huntState.timeLeft = Math.max(0, huntState.timeLeft - dt);
     $('#hunt-time').textContent = `${Math.ceil(huntState.timeLeft)}s`;
 
+    // Hunter movement (classic Oregon Trail top-down clearing!)
+    let mx = 0, my = 0;
+    if (huntKeys.has('ArrowLeft') || huntKeys.has('KeyA')) mx -= 1;
+    if (huntKeys.has('ArrowRight') || huntKeys.has('KeyD')) mx += 1;
+    if (huntKeys.has('ArrowUp') || huntKeys.has('KeyW')) my -= 1;
+    if (huntKeys.has('ArrowDown') || huntKeys.has('KeyS')) my += 1;
+    if (mx !== 0 || my !== 0) {
+      const len = Math.hypot(mx, my);
+      huntState.hx = clamp(huntState.hx + (mx / len) * 215 * dt, 34, 886);
+      huntState.hy = clamp(huntState.hy + (my / len) * 215 * dt, 34, 406);
+      huntState.aimAngle = Math.atan2(my, mx);
+    }
+
+    // Spawn wildlife entering from the edges
     huntState.spawnTimer -= dt;
     if (huntState.spawnTimer <= 0 && huntState.targets.length < 5) {
       const type = pick([
-        { emoji: '🦌', r: 30, meat: 32, speed: 200 }, // gazelle
-        { emoji: '🐇', r: 24, meat: 16, speed: 165 }, // steppe hare
-        { emoji: '🐦', r: 22, meat: 12, speed: 225 }  // pheasant
+        { emoji: '🦌', r: 26, meat: 34, speed: 120 },
+        { emoji: '🦬', r: 30, meat: 52, speed: 95 },
+        { emoji: '🐇', r: 19, meat: 16, speed: 155 },
+        { emoji: '🐦', r: 18, meat: 12, speed: 170 }
       ]);
-      const fromLeft = Math.random() < 0.5;
-      huntState.targets.push({
-        x: fromLeft ? -40 : 960,
-        y: type.emoji === '🐦' ? rand(58, 175) : rand(245, 392),
-        vx: (fromLeft ? 1 : -1) * (type.speed + rand(-25, 35)),
-        ...type
-      });
-      huntState.spawnTimer = rand(6, 12) / 10;
+      const side = rand(0, 3);
+      let sx = 0, sy = 0, vx = 0, vy = 0;
+      if (side === 0) { sx = -30; sy = rand(50, 390); vx = type.speed; vy = rand(-30, 30); }
+      else if (side === 1) { sx = 950; sy = rand(50, 390); vx = -type.speed; vy = rand(-30, 30); }
+      else if (side === 2) { sx = rand(80, 840); sy = -30; vx = rand(-40, 40); vy = type.speed * 0.8; }
+      else { sx = rand(80, 840); sy = 470; vx = rand(-40, 40); vy = -type.speed * 0.8; }
+      huntState.targets.push({ x: sx, y: sy, vx, vy, ...type });
+      huntState.spawnTimer = rand(8, 15) / 10;
     }
 
     const canvas = $('#hunt-canvas');
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height;
 
-    // Steppe background
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#c8d8dc');
-    sky.addColorStop(0.55, '#ead8b1');
-    sky.addColorStop(1, '#c9a96e');
-    ctx.fillStyle = sky;
+    // Classic Oregon Trail open plains clearing
+    ctx.fillStyle = '#8fa362';
     ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(122, 145, 76, 0.5)';
+    for (let i = 0; i < 10; i++) {
+      ctx.beginPath(); ctx.ellipse((i * 110 + 40) % W, (i * 83 + 50) % H, 65, 32, 0.2, 0, Math.PI * 2); ctx.fill();
+    }
 
-    // Distant hills
-    ctx.fillStyle = '#b49a71';
-    ctx.beginPath();
-    ctx.moveTo(0, 255);
-    ctx.quadraticCurveTo(230, 170, 460, 240);
-    ctx.quadraticCurveTo(690, 165, W, 250);
-    ctx.lineTo(W, H);
-    ctx.lineTo(0, H);
-    ctx.fill();
-
-    // Foreground ground
-    ctx.fillStyle = '#9e834f';
-    ctx.fillRect(0, 265, W, H - 265);
-
-    // Draw targets
-    ctx.font = '44px serif';
+    // Trees & boulders
+    ctx.font = '38px serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    huntState.trees.forEach(tr => ctx.fillText(tr.e, tr.x, tr.y));
+
+    // Bullets
+    huntState.bullets = huntState.bullets.filter(b => {
+      b.life -= dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.arc(b.x, b.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      let hit = false;
+      for (let i = huntState.targets.length - 1; i >= 0; i--) {
+        const t = huntState.targets[i];
+        if (Math.hypot(b.x - t.x, b.y - t.y) <= t.r + 8) {
+          huntState.foodGained += t.meat;
+          huntState.kills += 1;
+          huntState.popups.push({ x: t.x, y: t.y, text: `+${t.meat} kg · +1 pelt`, life: 0.9 });
+          huntState.targets.splice(i, 1);
+          const hauled = Math.min(HUNT_CARRY_LIMIT, huntState.foodGained);
+          $('#hunt-food').textContent = `${hauled} / ${HUNT_CARRY_LIMIT} kg`;
+          const hpEl = $('#hunt-pelts'); if (hpEl) hpEl.textContent = huntState.kills;
+          sfxHit();
+          hit = true;
+          break;
+        }
+      }
+      return !hit && b.life > 0 && b.x > -20 && b.x < W + 20 && b.y > -20 && b.y < H + 20;
+    });
+
+    // Animals
+    ctx.font = '40px serif';
     huntState.targets = huntState.targets.filter(t => {
       t.x += t.vx * dt;
+      t.y += t.vy * dt;
       ctx.save();
       ctx.translate(t.x, t.y);
       if (t.vx > 0) ctx.scale(-1, 1);
       ctx.fillText(t.emoji, 0, 0);
       ctx.restore();
-      return t.x > -60 && t.x < W + 60;
+      return t.x > -70 && t.x < W + 70 && t.y > -70 && t.y < H + 70;
     });
+
+    // Hunter + aim sightline
+    ctx.strokeStyle = 'rgba(255, 250, 220, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(huntState.hx, huntState.hy);
+    ctx.lineTo(huntState.hx + Math.cos(huntState.aimAngle) * 58, huntState.hy + Math.sin(huntState.aimAngle) * 58);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '42px serif';
+    ctx.fillText('🤠', huntState.hx, huntState.hy);
 
     // Popups
     ctx.font = 'bold 16px sans-serif';
     huntState.popups = huntState.popups.filter(p => {
-      p.life -= dt;
-      p.y -= 28 * dt;
+      p.life -= dt; p.y -= 28 * dt;
       ctx.globalAlpha = clamp(p.life, 0, 1);
-      ctx.fillStyle = p.text === 'miss' ? '#7a2038' : '#1f543c';
+      ctx.fillStyle = '#fff9c4';
       ctx.fillText(p.text, p.x, p.y);
       ctx.globalAlpha = 1;
       return p.life > 0;
@@ -3885,36 +4113,35 @@
   $('#lobby-bandit-btn').addEventListener('click', () => { sfxClick(); openBanditGame(); });
   $('#btn-bandit').addEventListener('click', () => { sfxClick(); openBanditGame(); });
 
-  // ---------------- BANDIT CAPTURE HOUSE MINI-GAME ----------------
+  // ---------------- BANDIT CAPTURE HOUSE MINI-GAME (Procedural, Armed LOS, Traps) ----------------
   let banditState = null;
   let rafBandit = null;
   const banditKeys = new Set();
+  let HOUSE_WALLS = [];
 
-  // Interior walls of the house (920x440) with wide doorways
-  const HOUSE_WALLS = [
-    // Outer walls
-    { x: 20,  y: 20,  w: 880, h: 16 },
-    { x: 20,  y: 404, w: 880, h: 16 },
-    { x: 20,  y: 20,  w: 16,  h: 400 },
-    { x: 884, y: 20,  w: 16,  h: 400 },
-    // Vertical divider left (with doorway y:165..265)
-    { x: 300, y: 36,  w: 14,  h: 130 },
-    { x: 300, y: 265, w: 14,  h: 139 },
-    // Vertical divider right (with doorway y:110..210)
-    { x: 606, y: 36,  w: 14,  h: 74 },
-    { x: 606, y: 210, w: 14,  h: 194 },
-    // Horizontal divider center (with doorway x:410..505)
-    { x: 314, y: 215, w: 96,  h: 14 },
-    { x: 505, y: 215, w: 101, h: 14 }
-  ];
-
-  // Decorative non-blocking / room labels
-  const HOUSE_ROOMS = [
-    { name: 'LIVING ROOM', x: 168, y: 72 },
-    { name: 'HALLWAY',     x: 460, y: 72 },
-    { name: 'KITCHEN',     x: 460, y: 378 },
-    { name: 'BEDROOM',     x: 752, y: 72 }
-  ];
+  function generateRandomHouse() {
+    const walls = [
+      { x: 20,  y: 20,  w: 880, h: 16 },
+      { x: 20,  y: 404, w: 880, h: 16 },
+      { x: 20,  y: 20,  w: 16,  h: 400 },
+      { x: 884, y: 20,  w: 16,  h: 400 }
+    ];
+    // 2 random vertical dividers with wide doorways
+    const vx1 = rand(250, 340);
+    const vx2 = rand(560, 660);
+    const d1y = rand(90, 250);
+    const d2y = rand(90, 250);
+    walls.push({ x: vx1, y: 36, w: 14, h: d1y - 36 });
+    walls.push({ x: vx1, y: d1y + 96, w: 14, h: 404 - (d1y + 96) });
+    walls.push({ x: vx2, y: 36, w: 14, h: d2y - 36 });
+    walls.push({ x: vx2, y: d2y + 96, w: 14, h: 404 - (d2y + 96) });
+    // 1 random horizontal divider in center room with doorway
+    const hy = rand(165, 255);
+    const dx = rand(vx1 + 45, vx2 - 125);
+    walls.push({ x: vx1 + 14, y: hy, w: dx - (vx1 + 14), h: 14 });
+    walls.push({ x: dx + 86, y: hy, w: vx2 - (dx + 86), h: 14 });
+    return walls;
+  }
 
   function hitsHouseWall(x, y, r) {
     return HOUSE_WALLS.some(w =>
@@ -3923,18 +4150,49 @@
     );
   }
 
+  function hasLineOfSight(x1, y1, x2, y2) {
+    const steps = 22;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const sx = x1 + (x2 - x1) * t;
+      const sy = y1 + (y2 - y1) * t;
+      if (hitsHouseWall(sx, sy, 2)) return false;
+    }
+    return true;
+  }
+
+  function dropBanditTrap() {
+    if (!banditState || !banditState.active || banditState.caught) return;
+    if (banditState.trapsLeft <= 0) return;
+    banditState.trapsLeft -= 1;
+    if (state) state.supplies.traps = Math.max(0, (state.supplies.traps || 0) - 1);
+    banditState.traps.push({ x: banditState.officer.x, y: banditState.officer.y, r: 22, used: false });
+    $('#bandit-traps').textContent = banditState.trapsLeft;
+    playTone(280, 0.08, 'square', 0.05);
+  }
+
   function openBanditGame() {
     if (state) stopTravel();
+    HOUSE_WALLS = generateRandomHouse();
+    const randTime = rand(17, 30);
+    const startTraps = state ? (state.supplies.traps || 0) : 2;
     banditState = {
       active: true,
       caught: false,
-      timeLeft: 25,
-      officer: { x: 110, y: 320, r: 18, speed: 240 },
-      bandit:  { x: 780, y: 300, r: 18, speed: 185, targetX: 740, targetY: 140, retarget: 0 },
+      timeLeft: randTime,
+      trapsLeft: startTraps,
+      traps: [],
+      shots: [],
+      shootCd: 0.9,
+      freezeTimer: 0,
+      hitsTaken: 0,
+      officer: { x: 100, y: rand(100, 340), r: 18, speed: 240 },
+      bandit:  { x: 780, y: rand(100, 340), r: 18, speed: 190, targetX: 740, targetY: 140, retarget: 0 },
       tapTarget: null,
       lastTime: performance.now()
     };
-    $('#bandit-time').textContent = '25s';
+    $('#bandit-time').textContent = `${randTime}s`;
+    $('#bandit-traps').textContent = startTraps;
     $('#bandit-status').textContent = 'Chasing!';
     if (!dialogBandit.open) dialogBandit.showModal();
     if (rafBandit) cancelAnimationFrame(rafBandit);
@@ -3952,10 +4210,10 @@
         state.silver += 90;
         state.morale = clamp(state.morale + 10, 0, 100);
         sfxGood();
-        addLog(`👮 Captured the bandit in the house! Reward: +90 ${state.era.currency} and +10 Morale!`, 'good');
+        addLog(`👮 Captured the armed bandit by hand! Reward: +90 ${state.era.currency} and +10 Morale!${banditState.hitsTaken ? ` (Took ${banditState.hitsTaken} shot${banditState.hitsTaken === 1 ? '' : 's'})` : ''}`, 'good');
       } else {
         sfxBad();
-        addLog('🦹 The bandit escaped out the back of the house.', 'warn');
+        addLog('🦹 The armed bandit escaped the house.', 'warn');
       }
       renderHUD();
     }
@@ -3963,11 +4221,11 @@
   }
 
   $('#bandit-done-btn').addEventListener('click', () => endBanditGame(Boolean(banditState && banditState.caught)));
+  if ($('#b-trap')) $('#b-trap').addEventListener('click', dropBanditTrap);
   dialogBandit.addEventListener('close', () => {
     if (banditState && banditState.active) endBanditGame(Boolean(banditState.caught));
   });
 
-  // Tap inside canvas to move the police officer there
   $('#bandit-canvas').addEventListener('pointerdown', (e) => {
     if (!banditState || !banditState.active || banditState.caught) return;
     const canvas = $('#bandit-canvas');
@@ -3978,18 +4236,19 @@
     };
   });
 
-  // Keyboard movement (WASD / Arrows)
   document.addEventListener('keydown', (e) => {
     if (!dialogBandit.open || !banditState || !banditState.active) return;
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD'].includes(e.code)) {
       e.preventDefault();
       banditKeys.add(e.code);
       banditState.tapTarget = null;
+    } else if (e.code === 'KeyT' || e.code === 'Space') {
+      e.preventDefault();
+      dropBanditTrap();
     }
   });
-  document.addEventListener('keyup', (e) => { banditKeys.delete(e.code); });
+  document.addEventListener('keyup', (e) => banditKeys.delete(e.code));
 
-  // On-screen D-pad hold support
   const bindDpad = (id, keyCode) => {
     const el = $(id);
     if (!el) return;
@@ -4015,8 +4274,13 @@
     const dt = Math.min(0.05, (now - banditState.lastTime) / 1000);
     banditState.lastTime = now;
 
+    const o = banditState.officer;
+    const b = banditState.bandit;
+
     if (!banditState.caught) {
       banditState.timeLeft = Math.max(0, banditState.timeLeft - dt);
+      banditState.shootCd = Math.max(0, banditState.shootCd - dt);
+      banditState.freezeTimer = Math.max(0, banditState.freezeTimer - dt);
       $('#bandit-time').textContent = `${Math.ceil(banditState.timeLeft)}s`;
 
       // Officer movement
@@ -4028,49 +4292,86 @@
 
       if (mx !== 0 || my !== 0) {
         const len = Math.hypot(mx, my);
-        moveWithWalls(banditState.officer, (mx / len) * banditState.officer.speed * dt, (my / len) * banditState.officer.speed * dt);
+        moveWithWalls(o, (mx / len) * o.speed * dt, (my / len) * o.speed * dt);
       } else if (banditState.tapTarget) {
-        const dx = banditState.tapTarget.x - banditState.officer.x;
-        const dy = banditState.tapTarget.y - banditState.officer.y;
+        const dx = banditState.tapTarget.x - o.x;
+        const dy = banditState.tapTarget.y - o.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 6) {
-          moveWithWalls(banditState.officer, (dx / dist) * banditState.officer.speed * dt, (dy / dist) * banditState.officer.speed * dt);
-        } else {
-          banditState.tapTarget = null;
+        if (dist > 6) moveWithWalls(o, (dx / dist) * o.speed * dt, (dy / dist) * o.speed * dt);
+        else banditState.tapTarget = null;
+      }
+
+      // Bandit movement (frozen when caught in a rope/trap!)
+      if (banditState.freezeTimer <= 0) {
+        b.retarget -= dt;
+        if (b.retarget <= 0 || Math.hypot(b.targetX - b.x, b.targetY - b.y) < 28) {
+          const spots = [
+            { x: 120, y: 100 }, { x: 120, y: 340 },
+            { x: 460, y: 100 }, { x: 460, y: 330 },
+            { x: 780, y: 100 }, { x: 780, y: 340 }
+          ];
+          spots.sort((a, c) => Math.hypot(c.x - o.x, c.y - o.y) - Math.hypot(a.x - o.x, a.y - o.y));
+          const pickSpot = Math.random() < 0.7 ? spots[0] : pick(spots);
+          b.targetX = pickSpot.x + rand(-25, 25);
+          b.targetY = pickSpot.y + rand(-20, 20);
+          b.retarget = 1.4;
         }
+        const bdx = b.targetX - b.x, bdy = b.targetY - b.y;
+        const bdist = Math.hypot(bdx, bdy) || 1;
+        moveWithWalls(b, (bdx / bdist) * b.speed * dt, (bdy / bdist) * b.speed * dt);
       }
 
-      // Bandit AI: pick waypoints around the house & flee when officer is close
-      const b = banditState.bandit;
-      const o = banditState.officer;
-      const odx = b.x - o.x, ody = b.y - o.y;
-      const odist = Math.hypot(odx, ody);
-      b.retarget -= dt;
-      if (b.retarget <= 0 || Math.hypot(b.targetX - b.x, b.targetY - b.y) < 28) {
-        const spots = [
-          { x: 140, y: 120 }, { x: 160, y: 330 },
-          { x: 460, y: 140 }, { x: 460, y: 310 },
-          { x: 750, y: 140 }, { x: 760, y: 330 }
-        ];
-        // Prefer waypoint farthest from the officer
-        spots.sort((a, c) => Math.hypot(c.x - o.x, c.y - o.y) - Math.hypot(a.x - o.x, a.y - o.y));
-        const pickSpot = Math.random() < 0.7 ? spots[0] : pick(spots);
-        b.targetX = pickSpot.x + rand(-25, 25);
-        b.targetY = pickSpot.y + rand(-20, 20);
-        b.retarget = 1.6;
+      // Trap collision freezes bandit for 4 seconds!
+      banditState.traps.forEach(tr => {
+        if (!tr.used && Math.hypot(tr.x - b.x, tr.y - b.y) < tr.r + b.r) {
+          tr.used = true;
+          banditState.freezeTimer = 4.0;
+          $('#bandit-status').textContent = 'TRAPPED! Go tag them!';
+          sfxGood();
+        }
+      });
+
+      // Bandit shoots weapon when officer enters LINE OF SIGHT!
+      const los = hasLineOfSight(b.x, b.y, o.x, o.y);
+      if (los && banditState.freezeTimer <= 0 && banditState.shootCd <= 0) {
+        banditState.shootCd = 1.25;
+        const ang = Math.atan2(o.y - b.y, o.x - b.x);
+        banditState.shots.push({ x: b.x, y: b.y, vx: Math.cos(ang) * 430, vy: Math.sin(ang) * 430 });
+        playTone(190, 0.09, 'sawtooth', 0.06);
       }
 
-      const bdx = b.targetX - b.x, bdy = b.targetY - b.y;
-      const bdist = Math.hypot(bdx, bdy) || 1;
-      const boost = odist < 140 ? 1.15 : 1.0;
-      moveWithWalls(b, (bdx / bdist) * b.speed * boost * dt, (bdy / bdist) * b.speed * boost * dt);
+      // Shots collide with walls or hurt officer (linked to real party Health & Stamina!)
+      banditState.shots = banditState.shots.filter(sh => {
+        sh.x += sh.vx * dt;
+        sh.y += sh.vy * dt;
+        if (hitsHouseWall(sh.x, sh.y, 4)) return false;
+        if (Math.hypot(sh.x - o.x, sh.y - o.y) < o.r + 5) {
+          banditState.hitsTaken += 1;
+          sfxBad();
+          $('#bandit-status').textContent = 'HIT! Use cover!';
+          if (state) {
+            const victim = getActiveGuide() || pick(livingParty());
+            if (victim) {
+              victim.hp = clamp(victim.hp - 12, 1, 100);
+              victim.stamina = clamp((victim.stamina ?? 100) - 10, 0, 100);
+              if (!victim.ailment && Math.random() < 0.45) {
+                victim.ailment = 'Gunshot Wound';
+                victim.daysSick = 0;
+              }
+              addLog(`💥 Bandit shot grazed ${victim.name} (-12 Health, -10 Stamina)!`, 'bad');
+            }
+          }
+          return false;
+        }
+        return sh.x > 0 && sh.x < 920 && sh.y > 0 && sh.y < 440;
+      });
 
-      // Capture check!
-      if (Math.hypot(o.x - b.x, o.y - b.y) <= o.r + b.r + 4) {
+      // Capture STRICTLY by touching the bandit!
+      if (Math.hypot(o.x - b.x, o.y - b.y) <= o.r + b.r + 2) {
         banditState.caught = true;
         $('#bandit-status').textContent = 'CAPTURED! 🎉';
         sfxGood();
-        setTimeout(() => endBanditGame(true), 850);
+        setTimeout(() => endBanditGame(true), 800);
       } else if (banditState.timeLeft <= 0) {
         $('#bandit-status').textContent = 'ESCAPED!';
         endBanditGame(false);
@@ -4078,48 +4379,56 @@
       }
     }
 
-    // Draw top-down house floorplan
+    // Draw house floorplan
     const canvas = $('#bandit-canvas');
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#e8dcc6'; // wood floor
+    ctx.fillStyle = '#e8dcc6';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle room rugs / floor zones
-    ctx.fillStyle = 'rgba(159, 62, 36, 0.12)';
-    ctx.fillRect(60, 140, 200, 160); // living room rug
-    ctx.fillStyle = 'rgba(34, 111, 84, 0.10)';
-    ctx.fillRect(350, 255, 210, 110); // kitchen tile
-    ctx.fillStyle = 'rgba(29, 78, 137, 0.12)';
-    ctx.fillRect(650, 110, 200, 220); // bedroom rug
-
-    // Furniture props (visual)
-    ctx.font = '30px serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🛋️', 150, 215);
-    ctx.fillText('🛏️', 775, 165);
-    ctx.fillText('🍽️', 455, 305);
-
-    // Room labels
-    ctx.fillStyle = 'rgba(43, 33, 24, 0.42)';
-    ctx.font = 'bold 12px sans-serif';
-    HOUSE_ROOMS.forEach(rm => ctx.fillText(rm.name, rm.x, rm.y));
+    // Subtle floor tiles
+    ctx.strokeStyle = 'rgba(130, 108, 82, 0.16)';
+    for (let x = 36; x < 884; x += 48) { ctx.beginPath(); ctx.moveTo(x, 36); ctx.lineTo(x, 404); ctx.stroke(); }
 
     // Walls
     ctx.fillStyle = '#3b2e21';
     HOUSE_WALLS.forEach(w => ctx.fillRect(w.x, w.y, w.w, w.h));
 
+    // Line-of-sight warning beam
+    if (!banditState.caught && banditState.freezeTimer <= 0 && hasLineOfSight(b.x, b.y, o.x, o.y)) {
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(o.x, o.y); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Traps
+    ctx.font = '26px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    banditState.traps.forEach(tr => {
+      if (!tr.used) ctx.fillText('🪤', tr.x, tr.y);
+    });
+
+    // Shots
+    banditState.shots.forEach(sh => {
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.arc(sh.x, sh.y, 5, 0, Math.PI * 2); ctx.fill();
+    });
+
     // Characters
     ctx.font = '36px serif';
-    ctx.fillText('🦹', banditState.bandit.x, banditState.bandit.y);
-    ctx.fillText('👮', banditState.officer.x, banditState.officer.y);
+    ctx.fillText('🦹', b.x, b.y);
+    ctx.fillText('👮', o.x, o.y);
+    if (banditState.freezeTimer > 0) {
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillStyle = '#b45309';
+      ctx.fillText(`TRAPPED (${banditState.freezeTimer.toFixed(1)}s)`, b.x, b.y - 28);
+    }
 
-    // Labels above characters
     ctx.font = 'bold 11px sans-serif';
     ctx.fillStyle = '#1d4e89';
-    ctx.fillText('YOU', banditState.officer.x, banditState.officer.y - 26);
-    ctx.fillStyle = '#9e2a2b';
-    ctx.fillText('BANDIT', banditState.bandit.x, banditState.bandit.y - 26);
+    ctx.fillText('YOU', o.x, o.y - 26);
 
     if (banditState.caught) {
       ctx.fillStyle = 'rgba(20, 40, 28, 0.68)';
@@ -4416,6 +4725,101 @@
     const sec = $('#lobby-hunt-btn');
     if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
+
+  // ---------------- DEBUG MODE ----------------
+  if ($('#btn-debug')) {
+    $('#btn-debug').addEventListener('click', () => {
+      if (state) stopTravel();
+      sfxClick();
+      if (!dialogDebug.open) dialogDebug.showModal();
+    });
+  }
+  if ($('#debug-close-btn')) $('#debug-close-btn').addEventListener('click', () => dialogDebug.close());
+
+  if ($('#dbg-heal-all')) $('#dbg-heal-all').addEventListener('click', () => {
+    if (!state) return;
+    state.party.forEach(m => {
+      m.alive = true; m.left = false; m.ailment = null; m.daysSick = 0; m.causeOfDeath = null; m.warnedCritical = false;
+      m.hp = 100; m.stamina = 100; m.sleep = 100; m.water = 100; m.food = 100;
+    });
+    state.animalHealth = 100;
+    state.morale = 100;
+    sfxGood();
+    addLog('🛠 Debug: Restored all Health, Stamina, Sleep, Water, Food, Animal Life & cured illnesses.', 'good');
+    renderHUD();
+  });
+
+  if ($('#dbg-supplies')) $('#dbg-supplies').addEventListener('click', () => {
+    if (!state) return;
+    state.supplies.food += 100;
+    state.supplies.water += 100;
+    state.supplies.traps = (state.supplies.traps || 0) + 3;
+    sfxGood();
+    addLog('🛠 Debug: Added +100 Food, +100 Water, +3 Rope/Traps.', 'good');
+    renderHUD();
+  });
+
+  if ($('#dbg-money')) $('#dbg-money').addEventListener('click', () => {
+    if (!state) return;
+    state.silver += 500;
+    state.supplies.medicine = Math.min(MAX_TONICS, state.supplies.medicine + 5);
+    sfxGood();
+    addLog('🛠 Debug: Added +500 Funds & filled Tonics.', 'good');
+    renderHUD();
+  });
+
+  if ($('#dbg-hurt')) $('#dbg-hurt').addEventListener('click', () => {
+    if (!state) return;
+    const m = livingParty()[0];
+    if (m) { m.hp = 24; m.ailment = 'Dysentery'; m.warnedCritical = false; }
+    sfxBad();
+    renderHUD();
+    dialogDebug.close();
+  });
+
+  document.querySelectorAll('.dbg-stage').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state) return;
+      const n = Number(btn.dataset.stage);
+      const stages = ERA_STAGES[state.era.id] || ERA_STAGES.silk_road;
+      const target = stages[n - 1];
+      if (!target) return;
+      state.miles = Math.round(target.startMile * getScale()) + 10;
+      state.currentStageNum = n;
+      state.stageNodeCount = rand(3, 5);
+      state.stageNodesDone = 0;
+      state.nextNodeMile = getStageNodeTarget(1);
+      addLog(`🛠 Debug: Jumped to Stage ${n} (${target.name}).`, 'milestone');
+      dialogDebug.close();
+      renderHUD(); renderMap();
+    });
+  });
+
+  if ($('#dbg-next-stop')) $('#dbg-next-stop').addEventListener('click', () => {
+    if (!state) return;
+    const seg = currentSegment();
+    if (!seg.next) return;
+    state.miles = getStopMile(seg.next);
+    state.lastStopVisited = seg.index + 1;
+    dialogDebug.close();
+    handleLandmarkArrival(state.lastStopVisited);
+    renderHUD(); renderMap();
+  });
+
+  const dbgLaunch = (id, fn) => {
+    const el = $(id);
+    if (el) el.addEventListener('click', () => { dialogDebug.close(); fn(); });
+  };
+  dbgLaunch('#dbg-store', () => openShopModal(state ? state.lastStopVisited : 0, false));
+  dbgLaunch('#dbg-hunt', () => openHuntGame());
+  dbgLaunch('#dbg-mine', () => openMineGame());
+  dbgLaunch('#dbg-wolf', () => openWolfGame());
+  dbgLaunch('#dbg-bandit', () => openBanditGame());
+  dbgLaunch('#dbg-tetris', () => openTetrisGame(false));
+  dbgLaunch('#dbg-boss', () => openBossBattle(state ? state.era.id : 'silk_road'));
+  dbgLaunch('#dbg-zeus', () => openBossBattle('zeus'));
+  dbgLaunch('#dbg-cyborg', () => openBossBattle('cyborg'));
+  dbgLaunch('#dbg-win', () => { if (state) finishGame(true); });
 
   // ---------------- BOOT ----------------
   renderEraCards();

@@ -19,6 +19,7 @@
       </div>
       <div class="header-actions">
         <span id="era-badge" class="era-badge" hidden>Pax Mongolica · Normal</span>
+        <button id="btn-debug" type="button" class="btn btn-ghost btn-sm" hidden>🛠 Debug</button>
         <button id="sound-toggle" type="button" class="btn btn-ghost btn-sm" aria-pressed="true" title="Toggle sound effects">
           <span aria-hidden="true" id="sound-icon">🔊</span>
           <span class="sr-only">Sound</span>
@@ -156,6 +157,7 @@
               <span id="biome-label" class="biome-pill">Loess Highlands</span>
               <span id="travel-status-pill" class="status-pill">Paused</span>
             </div>
+            <div id="stage-nodes" class="stage-nodes" aria-label="Events in this stage"></div>
             <canvas id="travel-canvas" width="760" height="280" aria-label="Animated scene showing your caravan traveling across Asia"></canvas>
 
             <!-- Route Map -->
@@ -175,9 +177,7 @@
             <div class="controls-primary">
               <button id="btn-travel-toggle" type="button" class="btn btn-primary">▶ Continue Trail</button>
               <button id="btn-supplies" type="button" class="btn btn-secondary">🎒 Supplies</button>
-              <button id="btn-rest" type="button" class="btn btn-secondary">⛺ Rest (1 Day)</button>
-              <button id="btn-minigames" type="button" class="btn btn-secondary">🎮 Minigames</button>
-              <button id="btn-store" type="button" class="btn btn-secondary">🏪 Store</button>
+              <button id="btn-rest" type="button" class="btn btn-secondary">⛺ Rest (Stop Only)</button>
               <button id="btn-medicine" type="button" class="btn btn-secondary">🧪 Use Tonic</button>
               <button id="btn-trade" type="button" class="btn btn-secondary">⚖ Trade</button>
             </div>
@@ -265,16 +265,27 @@
           <h1 id="hunt-title">Archery Hunt</h1>
         </div>
         <div class="hunt-stats">
-          <span>Arrows: <strong id="hunt-arrows">12</strong></span>
-          <span>Time: <strong id="hunt-time">20s</strong></span>
-          <span>Food Gained: <strong id="hunt-food">0 kg</strong></span>
+          <span>Ammo: <strong id="hunt-arrows">12</strong></span>
+          <span>Time: <strong id="hunt-time">30s</strong></span>
+          <span>Meat: <strong id="hunt-food">0 / 100 kg</strong></span>
           <span>Pelts: <strong id="hunt-pelts">0</strong></span>
         </div>
       </div>
-      <p class="hunt-tip">Click or tap moving game (gazelles, hares, pheasants) to loose an arrow. Faster targets yield more provisions!</p>
-      <canvas id="hunt-canvas" width="920" height="440" aria-label="Archery hunting canvas — click animals to shoot"></canvas>
+      <p class="hunt-tip">Move the hunter with the D-pad (or <kbd>WASD</kbd>/Arrows) and press <strong>🔥 FIRE</strong> (<kbd>Space</kbd>) to shoot in your facing direction! Max 100 kg carried back.</p>
+      <canvas id="hunt-canvas" width="920" height="440" aria-label="Oregon Trail style hunting canvas"></canvas>
+      <div class="arcade-controls-row">
+        <div class="bandit-dpad">
+          <button id="h-up" type="button" class="btn btn-secondary">▲</button>
+          <div class="bandit-dpad-mid">
+            <button id="h-left" type="button" class="btn btn-secondary">◀</button>
+            <button id="h-down" type="button" class="btn btn-secondary">▼</button>
+            <button id="h-right" type="button" class="btn btn-secondary">▶</button>
+          </div>
+        </div>
+        <button id="h-fire" type="button" class="btn btn-primary btn-lg">🔥 FIRE</button>
+      </div>
       <div class="dialog-actions">
-        <button id="hunt-done-btn" type="button" class="btn btn-primary">Finish Hunt</button>
+        <button id="hunt-done-btn" type="button" class="btn btn-secondary">Finish Hunt</button>
       </div>
     </div>
   </dialog>
@@ -411,18 +422,22 @@
         </div>
         <div class="hunt-stats">
           <span>Time: <strong id="bandit-time">25s</strong></span>
+          <span>Traps: <strong id="bandit-traps">0</strong></span>
           <span>Status: <strong id="bandit-status">Chasing!</strong></span>
         </div>
       </div>
-      <p class="hunt-tip">Play as the police officer (👮) and catch the bandit (🦹) inside the house! Tap inside the house, use the D-pad, or press <kbd>WASD</kbd> / arrow keys.</p>
+      <p class="hunt-tip">The house layout is randomized every chase! The bandit shoots when you enter line-of-sight—use walls as cover. Catch them by <strong>touching</strong> them, or drop a rope trap to freeze them!</p>
       <canvas id="bandit-canvas" width="920" height="440" aria-label="House chase mini-game — catch the bandit"></canvas>
-      <div class="bandit-dpad">
-        <button id="b-up" type="button" class="btn btn-secondary">▲</button>
-        <div class="bandit-dpad-mid">
-          <button id="b-left" type="button" class="btn btn-secondary">◀</button>
-          <button id="b-down" type="button" class="btn btn-secondary">▼</button>
-          <button id="b-right" type="button" class="btn btn-secondary">▶</button>
+      <div class="arcade-controls-row">
+        <div class="bandit-dpad">
+          <button id="b-up" type="button" class="btn btn-secondary">▲</button>
+          <div class="bandit-dpad-mid">
+            <button id="b-left" type="button" class="btn btn-secondary">◀</button>
+            <button id="b-down" type="button" class="btn btn-secondary">▼</button>
+            <button id="b-right" type="button" class="btn btn-secondary">▶</button>
+          </div>
         </div>
+        <button id="b-trap" type="button" class="btn btn-primary btn-lg">🪤 Drop Trap</button>
       </div>
       <div class="dialog-actions">
         <button id="bandit-done-btn" type="button" class="btn btn-primary">Close</button>
@@ -475,6 +490,56 @@
         <button id="person-guide-btn" type="button" class="btn btn-secondary">🧭 Set as Guide</button>
         <button id="person-heal-btn" type="button" class="btn btn-secondary">🧪 Give Tonic</button>
         <button id="person-close-btn" type="button" class="btn btn-primary" autofocus>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL: DEBUG MODE -->
+  <dialog id="dialog-debug" aria-labelledby="debug-title">
+    <div class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">Developer / Playtest Tools</p>
+          <h1 id="debug-title">🛠 Debug Menu</h1>
+        </div>
+      </div>
+      <div class="debug-section">
+        <h3 class="debug-label">Party &amp; Resources</h3>
+        <div class="debug-grid">
+          <button id="dbg-heal-all" type="button" class="btn btn-primary btn-sm">❤️ Restore All Health &amp; Stats</button>
+          <button id="dbg-supplies" type="button" class="btn btn-secondary btn-sm">📦 +100 Food/Water &amp; +3 Traps</button>
+          <button id="dbg-money" type="button" class="btn btn-secondary btn-sm">💰 +500 Funds &amp; +5 Tonics</button>
+          <button id="dbg-hurt" type="button" class="btn btn-ghost btn-sm">⚠ Test Low Health Warning</button>
+        </div>
+      </div>
+      <div class="debug-section">
+        <h3 class="debug-label">Jump to Stage</h3>
+        <div class="debug-grid">
+          <button type="button" class="btn btn-secondary btn-sm dbg-stage" data-stage="1">Stage 1</button>
+          <button type="button" class="btn btn-secondary btn-sm dbg-stage" data-stage="2">Stage 2</button>
+          <button type="button" class="btn btn-secondary btn-sm dbg-stage" data-stage="3">Stage 3</button>
+          <button type="button" class="btn btn-secondary btn-sm dbg-stage" data-stage="4">Stage 4</button>
+          <button type="button" class="btn btn-secondary btn-sm dbg-stage" data-stage="5">Stage 5</button>
+          <button id="dbg-next-stop" type="button" class="btn btn-secondary btn-sm">Next City →</button>
+        </div>
+      </div>
+      <div class="debug-section">
+        <h3 class="debug-label">Launch Part / Minigame</h3>
+        <div class="debug-grid">
+          <button id="dbg-store" type="button" class="btn btn-secondary btn-sm">🏪 Store</button>
+          <button id="dbg-hunt" type="button" class="btn btn-secondary btn-sm">🏹 Hunt</button>
+          <button id="dbg-mine" type="button" class="btn btn-secondary btn-sm">⛏ Mine</button>
+          <button id="dbg-wolf" type="button" class="btn btn-secondary btn-sm">🐺 Wolf Run</button>
+          <button id="dbg-bandit" type="button" class="btn btn-secondary btn-sm">👮 Bandit Capture</button>
+          <button id="dbg-tetris" type="button" class="btn btn-secondary btn-sm">🧱 Tetris</button>
+          <button id="dbg-boss" type="button" class="btn btn-secondary btn-sm">⚡ Era End Boss</button>
+          <button id="dbg-zeus" type="button" class="btn btn-secondary btn-sm">⚡ Zeus</button>
+          <button id="dbg-cyborg" type="button" class="btn btn-secondary btn-sm">🤖 Cyborg</button>
+          <button id="dbg-win" type="button" class="btn btn-ghost btn-sm">🏁 Ending Screen</button>
+        </div>
+      </div>
+      <div class="dialog-actions">
+        <button id="debug-close-btn" type="button" class="btn btn-primary" autofocus>Close</button>
       </div>
     </div>
   </dialog>
